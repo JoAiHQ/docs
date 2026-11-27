@@ -61,6 +61,7 @@ Brandless sites are **not** published on sites.joai.ai.
    - Set **type** to **Shop** when this URL is the storefront customers should return to after checkout
    - Link a **contact** and a **metrics source** + **resource** (same pair as `metrics-query`):
      - **JoAi Analytics** — native, cookie-free web traffic for JoAi-hosted or external sites. Use source `analytics`, add the public hostnames that may send data, and let JoAi create the site key. JoAi-hosted sites add the tracker automatically; external sites use the install snippet in Sites. It reports daily unique visitors and page views without storing cookies, browser storage, query strings, page referrers, raw IP addresses, or user agents. Reporting reads daily rollups rather than raw traffic.
+     - Open the **analytics page** (chart icon on the site row) for the JoAi Analytics dashboard: visitors, page views and pages per visit with the change against the previous period, a daily traffic chart and the top pages, switchable between 7, 30 and 90 days.
      - **Cloudflare** — connect under [Cloudflare](/integrations/cloudflare), use source `cloudflare` and the zone tag as resource
      - **Google Search Console** — connect under [Google Search Console](/integrations/google-search-console), use source `google_search_console` and a property URL (`sc-domain:example.com` or `https://example.com/`) as resource. Reports search clicks/impressions, not site analytics visitors.
      - **Instagram** — for Social Media insights (not Sites monthly reports); use `query_metrics` with source `instagram` and the numeric account id. See [Instagram](/integrations/instagram).
@@ -131,9 +132,9 @@ Requires the **Sites** app.
 
 | Tool | Purpose |
 | --- | --- |
-| `list_sites` / `create_site` / `update_site` | Portfolio sites; optional `type=shop` + `url` for checkout return; set contact + metrics; `monthlyReport` opts into the 1st-of-month job (does not send now) |
+| `list_sites` / `create_site` / `update_site` | Portfolio sites; optional `type=shop` + `url` for checkout return; set contact + metrics; `monthlyReport` opts into the 1st-of-month job (does not send now); the site key is the site slug (site kit directory); `content` sets the public content slug and needs a site with a brand |
 | `transfer_site` | Move a site to another team you manage; re-verifies the custom domain and remaps or detaches the linked contact |
-| `query_metrics` | Read Cloudflare, Google Search Console, or Instagram metrics for a period |
+| `query_metrics` | Read JoAi Analytics, Cloudflare, Google Search Console, or Instagram metrics for a period. JoAi Analytics also returns the daily series and top pages |
 | `list_contents` / `get_content` / `create_content` / `update_content` | CMS pages; `update_content` saves a draft unless its approved `publish` option is set |
 | `preview_content` / `publish_content` / `rollback_content` | Lifecycle |
 | `list_content_versions` | Version history |
