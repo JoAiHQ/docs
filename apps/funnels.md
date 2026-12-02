@@ -1,6 +1,6 @@
 # Funnels
 
-Funnels turn ordered behaviour into a measurable, actionable journey. A funnel is a sequence of steps across **contact stages** and **product events**. Each run is recorded, so the same definition powers conversion reporting and automation triggers.
+Funnels turn ordered behaviour into a measurable, actionable journey. A funnel is a sequence of steps across **contact stages**, **product events** and **site events**. Contact and product steps record runs, which also power automation triggers; site steps are computed from the site's own event stream.
 
 Funnels is an installable native app. Its MCP tools are available only when the app is installed.
 
@@ -15,7 +15,13 @@ A funnel has:
 A step is one of:
 
 - `contact_stage` — references a contact stage by its stable key
-- `event` — references a first-party product event such as `share_completed`
+- `event` — references a first-party product event such as `share_completed`; an event step may carry a site hashid to read that site's tracker event instead (`qr_entry`, `stamp`, …)
+
+A funnel with a site step is computed from the site's own event stream, not from recorded runs, and cannot contain contact stages. A site step may filter on a path prefix (`/checkpoint`), which is how a station visit is expressed.
+
+Identified visitors carry the same actor hash in both scopes, so a funnel can cross them. The page identifies with `window.joaiAnalytics.identify(token)`, where the token is issued and signed by the API (`GET /v1/analytics/identity`); the collector verifies the signature and ignores unsigned ids, so a site cannot claim to be someone else.
+
+Anonymous visitors convert inside their own scope and keep one pseudonymous hash for 30 days (`ANALYTICS_IDENTITY_WINDOW_DAYS`), so a journey survives midnight. The salt rotates with the window; no cookie and no device storage is used.
 
 Steps have their own stable keys. Editing the steps creates a new immutable funnel version; existing runs keep the version they started on.
 
