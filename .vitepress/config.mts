@@ -103,6 +103,7 @@ export default defineConfig({
           { text: 'Shortcuts & Flows', link: '/shortcuts' },
           { text: 'Tasks', link: '/tasks' },
           { text: 'Alerts', link: '/alerts' },
+          { text: 'Notifications', link: '/notifications' },
           { text: 'CLI', link: '/cli' },
           { text: 'Swarms', link: '/swarms' },
           { text: 'Teams', link: '/teams' },
