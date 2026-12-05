@@ -138,7 +138,7 @@ On the customer order page (logged in or as a guest with the order link) the pay
 | **Bank details only** (`payments.online` off) | Opens the bank transfer details: amount, reference, account holder, IBAN, BIC and the SEPA transfer QR |
 | **Both** | Opens a picker with card and bank transfer |
 
-Each option only appears when it is actually available: card needs **Zahlungen → Kartenzahlungen**, bank transfer needs account holder, IBAN and BIC. With a single available method the button opens it directly — the gateway or the transfer details — and no picker appears. Turning card payments off therefore removes card checkout from pending orders too. Picking bank transfer shows the transfer details and nothing else; the order stays **pending** until the merchant records the incoming payment.
+Each option only appears when it is actually available: card when the shop takes online payments (or the order already carries a payable gateway), bank transfer when account holder, IBAN and BIC are set. With a single available method the button opens it directly — the gateway or the transfer details — and no picker appears. Turning card payments off therefore removes card checkout from pending orders too. Picking bank transfer shows the transfer details and nothing else; the order stays **pending** until the merchant records the incoming payment.
 
 ### Fulfillment and returns
 
