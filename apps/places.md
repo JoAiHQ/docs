@@ -75,9 +75,9 @@ Media is passed on create and update, not through a separate endpoint:
 
 An empty array on update clears that collection. Media must belong to the same team.
 
-Place responses expose `rating`, `reviewCount`, `reviews`, `reviewsSyncedAt`, `mapsUrl`, `cover`, `gallery`, `audio`, and `models`, plus the team summary. List and detail requests are permission-aware: team members with view access receive hidden and future-dated places; everyone else only sees published ones.
+Place responses expose `primary`, `rating`, `reviewCount`, `reviews`, `reviewsSyncedAt`, `mapsUrl`, `cover`, `gallery`, `audio`, and `models`, plus the team summary. List and detail requests are permission-aware: team members with view access receive hidden and future-dated places; everyone else only sees published ones.
 
-Team responses expose `place` (the team's primary provider place, including its Google guide, rating/reviews and opening hours) and `guides` (team-level editorial guides). This is what business profiles and physical meeting pages read.
+Team responses expose `place` (the team's primary place among its many places, including its Google guide, rating/reviews and opening hours) and `guides` (team-level editorial guides). This is what business profiles and physical meeting pages read. Set or clear it with `PATCH /v1/teams/{team}` and `place: '<place id>'` or `place: null`; the place must belong to the team.
 
 ## SDK
 
