@@ -59,8 +59,8 @@ Each relation appears on both contacts, with the type shown from that contact’
 
 Contact stages are an ordered pipeline each team defines for itself — for example outreached, onboarding, onboarded. A stage has a stable `key` that agents and routines use, a display name, and a position that fixes the order.
 
-- **Stages** (`/contacts/stages`): add, rename, reorder and archive stages.
-- **Stage on a contact**: pick a stage in the contact panel. Every change records the time, the acting agent or user, and an optional reason.
+- **Stages** (`/contacts/stages`): add, rename, reorder and archive stages. The stage list returns the current number of contacts per stage as `count` and the number of contacts without a stage as `unassigned` — that is the pipeline funnel as a snapshot.
+- **Stage on a contact**: pick a stage in the contact panel. Every change records the time, the acting agent or user, and an optional reason. The contact list payload includes each contact's `stage`.
 - **Pipeline funnel**: read the team's `crm-pipeline` funnel in the **Funnels** app. It converts the same stage order into ordered conversion, drop-off and median time. Stage operations stay here; funnel definitions and metrics live in [Funnels](/apps/funnels).
 
 Stages are data, not code: another team can run a completely different pipeline without any change to the app.
@@ -110,7 +110,7 @@ Requires the **Contacts** app.
 | `list_contact_timeline` | Timeline |
 | `create_contact_relation` / `list_contact_relations` / `update_contact_relation` / `delete_contact_relation` | Link contacts, change a relation’s type, add notes, or remove a relation |
 | `list_segments` / `create_segment` / `delete_segment` | Segments (no `update_segment` — edit in Campaigns UI) |
-| `list_contact_stages` / `upsert_contact_stage` | Read or define the team's stages (key, name, position, archived) |
+| `list_contact_stages` / `upsert_contact_stage` | Read or define the team's stages (key, name, position, current contact count, archived) plus `unassigned`; `list_contacts` rows carry each contact's `stage` |
 | `set_contact_stage` | Move a contact onto a stage, with an optional reason |
 
 Warps such as `joai-contact-find-or-create` are preferred for onboarding. Pass `team` when operating outside the agent’s default team.
