@@ -73,6 +73,8 @@ Every channel writes into a room; the room is the record, not the transport.
 - Outbound sends use the contact message send action (`joai-contact-message-send`). It records the delivered message itself; pass `meta: { custom: { template: "..." } }` and the channel comes from the room integration.
 - Read outreach performance across every room with `list_messages` and a meta path filter such as `meta: "custom.template:outreach-1"`. The result is newest-first and paginated; the REST equivalent is `GET /v1/messages?team={team}&filter[meta]=custom.template:outreach-1`.
 - Every outbound send that may be retried carries an `idempotencyKey`. A replay with the same key returns the stored message instead of sending a second one; a keyed send whose delivery failed releases its key so the retry can send exactly once.
+- Email replies continue the provider thread of the last message in the room, so a customer sees one conversation instead of a new mail per answer.
+- Attachments are uploaded to the email provider first and referenced by id; a provider refusal comes back as a delivery error with its status and a `retryable` flag, never as a silent drop.
 - The room message is the record; Nightmail, Resend, Gmail, IMAP and other providers are transport. Email providers sit on the Chat SDK adapter layer, one adapter per provider, selected by the integration.
 
 ## Room events
