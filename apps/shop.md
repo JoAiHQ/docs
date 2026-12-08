@@ -21,6 +21,7 @@ Shop is the commerce native app: catalog, orders, coupons, subscriptions, paymen
 | **Returns** | Team Retouren list (order, customer, status, date); approve / reject / receive / refund; create from the order menu |
 | **Products** | Product catalog (variations, media, tags, structured details, store listing) |
 | **Services** | Bookable/sellable services (shared with [Appointments](/apps/appointments)) |
+| **Batches** | Shown when batch tracking is on: receive lots, inspect movements, adjust/transfer/block, and export a recall list |
 | **Coupons** | Discount codes (enable under Settings → Storefront first); list shows redemption count; open a coupon to see orders that used it |
 | **Subscriptions** | Merchant view of customer subscriptions (cancel/resume) |
 | **Tables** | Food & drink teams only — open orders by table |
@@ -87,9 +88,9 @@ Need a configurable client-facing scope before creating the quote? See [Client p
    - **Pickup** — choose an active location from Delivery settings
    - **Shipping** — pick a contact address and a rate from your shipping zones (quoted for that country/ZIP and line items). The contact needs an address first; configure zones under Shop → Settings → Delivery
 
-The **Invoice recipient** supplies the buyer block on the invoice: its billing address (street, ZIP, city, country) is printed and determines VAT, and its name is used when the address has one. Set it during creation or editing when the invoice should go to another contact (for example, an accounting inbox). Without an invoice recipient the customer contact is used; when the recipient has no billing address, the PDF shows just its name and VAT falls back to the customer address. The chosen recipient also receives invoice and confirmation emails.
+The **Invoice recipient** supplies the buyer block on the invoice: its billing address (street, ZIP, city, country) is printed and determines VAT, and its name is used when the address has one. Set it during creation or editing when the invoice should go to another contact (for example, an accounting inbox). Without an invoice recipient the customer contact is used. An invoice is only issued when a billing address is on file: if the recipient has no street/ZIP/city/country, invoice creation and PDF delivery are blocked with a clear error instead of printing a name-only buyer block or a silent 0 % VAT invoice. Previews rendered before an address is added show **billing address missing** in the buyer block. The chosen recipient also receives invoice and confirmation emails.
 
-**Customer emails:** Online checkout (card, Mollie, Stripe, …) sends the team-branded order confirmation only after payment. Offline / bank-transfer orders can confirm when placed, then send a payment-received note (with invoice) once paid. On a pending order, **Notify contact** runs `joai-order-notify` through the chosen agent (auto-approved sync execution) so a branded **confirmation** or **payment reminder** is sent as that agent. Agents can trigger the same warp from MCP (`type`: `confirmation` or `payment-reminder`). Each type can be sent once per hour per order.
+**Customer emails:** Online checkout (card, Mollie, Stripe, …) sends the team-branded order confirmation only after payment. Offline / bank-transfer orders can confirm when placed, then send a payment-received note (with invoice) once paid. On a pending order, **Notify contact** sends a branded **confirmation** or **payment reminder** to the customer; the sender agent is optional. Without one the email goes out as the team via platform mail, with one the agent supplies the sender name. Agents can trigger the same flow from MCP via `joai-order-notify` (`type`: `confirmation` or `payment-reminder`), where the executing agent is used as sender. Each type can be sent once per hour per order.
 
 **Payment reminders:** Opt in under **Shop → Settings → Payments → Payment reminders**. When enabled, unpaid pending shop orders (not quotes, marketplace purchases, or zero-total) get automatic customer emails on a payment-aware cadence — card/Mollie (and pickup with a reserved slot): **1 → 3 → 7 days**; bank transfer / offline: **3 → 7 → 14 days** — then stop. Already-old unpaid orders may get the first reminder soon after opt-in; later reminders still wait the full gap (not a same-day burst). Paying or canceling the order ends reminders. Manual payment reminders from the order menu count toward the same cap. Each reminder includes the invoice PDF when available (same as order confirmation), uses a guest pay link that works without login, and notifies **active team members** (push); the third/final reminder uses stronger “still unpaid — please follow up” copy.
 
@@ -110,6 +111,8 @@ For **pickup** (Abholung) and **shipping**, Shop → Orders stays calm: status b
 
 Custom lines are for one-offs (repair, travel, materials). They appear on the order and invoice. Allowed only for authenticated team/agent create — **not** public checkout or [kiosk](/kiosk). Mixed VAT (e.g. food vs drink) is handled per line via tax rates — not order-level tags.
 
+**Editing a pending order:** while an order is still pending, team managers can change line quantities and unit prices, rename custom lines, or add and remove lines via `PUT /v1/orders/{order}/items`. Totals, VAT and reserved stock are recalculated, and an already issued invoice is regenerated. Editing a confirmed, paid or otherwise closed order is rejected — fix the draft instead of cancelling and re-creating it.
+
 Orders tab also surfaces **order revenue stats** (paid, outstanding, canceled/returned) and **commission agreements** where configured for the team.
 
 ### Invoices and payment QR codes
@@ -125,6 +128,18 @@ Pending invoices include payment instructions in the notes:
 
 `payments.online` is opt-in: missing/unset means offline. The order number is always used as the payment reference in both the printed bank details and the SEPA QR. SEPA transfer QRs are EUR-only and skipped if the IBAN checksum is invalid. Paid invoices omit payment QR codes.
 
+### Paying a pending order
+
+On the customer order page (logged in or as a guest with the order link) the pay button follows what the shop has configured:
+
+| Shop setup | What the pay button does |
+| --- | --- |
+| **Online payments only** | Opens the gateway checkout directly — no extra step |
+| **Bank details only** (`payments.online` off) | Opens the bank transfer details: amount, reference, account holder, IBAN, BIC and the SEPA transfer QR |
+| **Both** | Opens a picker with card and bank transfer |
+
+Each option only appears when it is actually available: card when the shop takes online payments (or the order already carries a payable gateway), bank transfer when account holder, IBAN and BIC are set. With a single available method the button opens it directly — the gateway or the transfer details — and no picker appears. Turning card payments off therefore removes card checkout from pending orders too. Picking bank transfer shows the transfer details and nothing else; the order stays **pending** until the merchant records the incoming payment.
+
 ### Fulfillment and returns
 
 For physical pickup or shipping orders after payment:
@@ -132,9 +147,41 @@ For physical pickup or shipping orders after payment:
 1. Open **Fulfill** on the order (list or order page)
 2. Check off items in the dialog, then use the primary action (**ready for pickup** / **shipped**, then **collected** / **delivered**)
 
-**Returns (Retoure):** A customer can request a return once the order is **paid** and at least one physical item is on a **shipped** or **delivered** fulfillment (pickup counts after **picked up**). Eligibility is per item: only the shipped quantity not already in an open or completed return is offered. When items span multiple shipments, JoAi creates one return per fulfillment. The customer picks items and quantity and gives a reason — on the store order page, from **Your orders** (shown as *Retoure beantragen*), or on the order confirmation page (guests use the link from their email). The order page shows each return’s items, seller note, refund amount, and what to do next. A merchant can also open **Create return** from the order menu to log a return on the customer's behalf (reason, items, optional condition note); MCP `create_return` does the same and persists the return.
+**Returns (Retoure):** A customer can request a return once the order is **paid** and at least one physical item is **delivered** or **picked up**. Eligibility is per item: only the delivered quantity not already in an open or completed return is offered. When items span multiple shipments, JoAi creates one return per fulfillment. The customer picks items and quantity and gives a reason — on the store order page, from **Your orders** (shown as *Retoure beantragen*), or on the order confirmation page (guests use the link from their email). The order page shows each return’s items, seller note, refund amount, and what to do next. A merchant can also open **Create return** from the order menu to log a return on the customer's behalf (reason, items, optional condition note); MCP `create_return` does the same and persists the return.
 
-Shop → **Returns** lists all returns of the team with order, customer, reason, status, and date. Each return moves **requested → approved → received → refunded**, or can be **rejected** with an optional note for the customer. Approve, reject, receive, and refund use confirmation dialogs (not browser prompts). The customer is emailed when the return is **requested**, **approved**, **rejected**, **received**, and **refunded**. Refund amounts follow the returned line totals (including tax for net-priced orders) and are processed through the order’s payment provider when connected (e.g. Mollie). The same actions are available on the order row.
+Shop → **Returns** lists all returns of the team with order, customer, reason, status, and date. Each return moves **requested → approved → received → refunded**, or can be **rejected** with an optional note for the customer. Approve, reject, receive, and refund use confirmation dialogs (not browser prompts). The customer is emailed when the return is **requested**, **approved**, **rejected**, **received**, and **refunded**. Refund amounts follow the returned line totals (including tax for net-priced orders) and are processed through the order’s payment provider when connected (e.g. Mollie). The same actions are available on the order row. Return receipt and inspection are separate from the refund: a refund never changes sellable stock. If returned goods are restocked, choose **Restock** with the original lot and returned quantity; otherwise choose **Scrap**. The original shipment and its lot stay on record after a return.
+
+### Batch & MHD tracking (opt-in)
+
+Batch tracking is off unless you enable it under **Shop → Settings → Inventory**. Existing shops and variants keep their flat stock or unlimited stock behavior.
+
+1. Enable **Batch & MHD tracking** and set the **minimum remaining shelf life** in days. `0` means a lot stays sellable through its best-before day.
+2. Open a product variation → **Inventory & bundle** and enable **Track this variant by batch**. A batch-managed variant then derives availability from lots only; the flat stock counter is not used and direct stock edits are rejected. Enabling is blocked while the variant still has open stock reservations, so reconcile opening balances and reservations first. Disabling is blocked while the variant still has lot stock or open reservations, so the same units cannot be counted twice.
+3. Go to **Shop → Batches** to receive a lot by **SKU, lot code, MHD, stock pool, location, and quantity**. Missing or ambiguous MHDs are kept out of sellable stock. Once you verify the date on the label, enter it using the lot’s **Best before** action. This does not add stock.
+4. Stock movements record who made the change and when. Receive each part of a split delivery into its own pool or location using the same production lot code. A transfer moves the entire balance at the source and requires an empty destination for that lot. A lot with open reservations cannot be moved until those reservations are released or fulfilled. Blocking a lot blocks all its balances and makes any packs assembled from it unavailable.
+5. `Online only` stock is reserved for online orders. A pickup order can use stock at its collecting location or without a fixed location. Batch-managed products must go through shipping or pickup so staff can confirm the lots. The kiosk’s direct handover flow is not available for these products.
+6. Checkout reserves the earliest eligible lot (FEFO) with a stable tie-break. Reservations are all-or-nothing; concurrent orders cannot oversell the last units.
+7. In the packing dialog, choose how many units are in this shipment or pickup. Confirm the reserved quantities or enter the amounts you actually packed from each eligible lot. You can split quantities across lots or change the picks before pickup. JoAi deducts the confirmed lots at dispatch or physical handover, once. An order remains open until all quantities are delivered or collected.
+8. Blocking a reserved lot, or a lot that is now too short-dated, blocks dispatch with an actionable reason until a valid replacement lot is picked.
+9. **Recall export** (Shop → Batches → Recall export) lists only shipped/delivered quantities for a lot and can be downloaded as CSV. Reservations and cancelled shipments are excluded. Preassembled pack lots resolve the component lots that went into them. Orders created before batch tracking was enabled have no reliable lot evidence and are treated as untracked in recall results.
+
+### Product bundles
+
+A bundle is a normal sellable product variation with its own SKU and price plus a **Contents** list of existing product variants. Open the variation → **Inventory & bundle** → choose **Bundle type**. Bundle stock is derived from its components (assembled) or its finished lots (preassembled), so the flat stock field is not editable for bundles.
+
+- **Assembled to order**: the physical component lots are reserved and deducted; packing records the component lots. A standalone sale and this bundle compete for the same component stock.
+- **Preassembled**: enable batch tracking on the finished variant, then choose **Assemble finished lot** in its inventory settings. Enter the input lots and quantities you actually used. The finished lot uses the earliest input MHD unless you supply an earlier one. Selling the pack deducts the finished unit only; a component recall also finds affected pack orders.
+- Fixed contents appear on every order. **Choice group** rows let the customer pick from a list; set **minimum/maximum choices** and an optional price delta per choice. Configured content is validated and priced on the server.
+- Fixed digital components are included in the order without consuming stock or appearing on the packing list. If the component is a PDF, arrange delivery of the file separately.
+- **Whole case from one lot** requires each case to draw a component’s full case quantity from one lot. Different cases in the same order can use different lots.
+- The order snapshots the selected components, quantities, prices, tax class details, and fulfillment mode. Editing the bundle later does not change an existing order or packing list.
+- Nested bundles are not supported in this release.
+
+### SC-Line and BMD handoffs
+
+SC-Line stock sync and BMD invoicing are **not enabled**. No live connector is implemented because the vendor interface and test environment are not verified yet. JoAi keeps stable internal lot/movement IDs and room for external SKU/location mappings so a connector can be added once the contract exists. Do not scrape the desktop UI, write to a vendor database, or add a guessed API.
+
+When BMD is enabled in a future release, the target flow is: accepted order → BMD issues the invoice at the agreed trigger → JoAi imports the original PDF and external invoice number → JoAi shows it on the order and emails it once. BMD invoice status is tracked separately from payment and fulfillment; all JoAi invoice-number and PDF paths, including the order-confirmation fallback, must be bypassed in that mode.
 
 Invoice-only orders still use the status control (including **paid** when closed).
 
@@ -148,7 +195,7 @@ Invoice-only orders still use the status control (including **paid** when closed
 | **Payments** | Online payments on/off; Stripe Connect / Mollie Connect; bank details |
 | **Delivery** | Shipping zones & rates; fulfillment / pickup locations |
 | **Tax** | VAT / tax rates for the catalog (default + reduced/special rates) |
-| **Inventory** | Team-level stock tracking on/off and low stock threshold (default 5); then set stock on products/variations |
+| **Inventory** | Team-level stock tracking on/off and low stock threshold (default 5); optional batch/MHD tracking with a minimum remaining shelf life; then set stock or receive lots on products/variations |
 | **Storefront** | [Kiosk](/kiosk) on/off; enable coupons; one-click **reorder** from order history (signed-in customers; unavailable lines are skipped); optional **custom legal page URLs** |
 
 **Order notification emails** (General): optional list of addresses (e.g. `bestellung@shop.example`) that receive a merchant alert when a shop order is placed — paid online orders after payment, bank/offline orders when created. Separate from customer confirmations and team seats.

@@ -61,7 +61,7 @@ Contact stages are an ordered pipeline each team defines for itself — for exam
 
 - **Stages** (`/contacts/stages`): add, rename, reorder and archive stages.
 - **Stage on a contact**: pick a stage in the contact panel. Every change records the time, the acting agent or user, and an optional reason.
-- **Funnel** (`/contacts/funnel`): how many contacts sit in each stage, how many entered and exited in the last 30 days, and how many have no stage yet.
+- **Pipeline funnel**: read the team's `crm-pipeline` funnel in the **Funnels** app. It converts the same stage order into ordered conversion, drop-off and median time. Stage operations stay here; funnel definitions and metrics live in [Funnels](/apps/funnels).
 
 Stages are data, not code: another team can run a completely different pipeline without any change to the app.
 
@@ -112,7 +112,6 @@ Requires the **Contacts** app.
 | `list_segments` / `create_segment` / `delete_segment` | Segments (no `update_segment` — edit in Campaigns UI) |
 | `list_contact_stages` / `upsert_contact_stage` | Read or define the team's stages (key, name, position, archived) |
 | `set_contact_stage` | Move a contact onto a stage, with an optional reason |
-| `get_contact_funnel` | Contacts per stage plus how many entered and exited in a window |
 
 Warps such as `joai-contact-find-or-create` are preferred for onboarding. Pass `team` when operating outside the agent’s default team.
 

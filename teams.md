@@ -51,7 +51,8 @@ Agent wallets live under **Agent settings → Wallets** ([Wallets](/wallets)). L
 
 A team stores one source per provider, side by side. **Google** is the business location: address, coordinates, rating, review count and the latest Google reviews. **Falstaff** is an editorial guide rating: points, the guide edition and a link to the Falstaff page. It is entered as data (no server-side scraping).
 
-- **General → Location** searches and selects the Google place.
+- **Places → provider search** adds the Google place with its address, coordinates and opening hours.
+- Agents create or import the place with the place tools, then set it as the team's business place with `update_team` and `place: <place id>`; the write goes through the normal approval flow and keeps address, coordinates and opening hours from the place.
 - **General → Guides** stores a Falstaff guide: points, maximum, guide label and public URL.
 - The Google place refreshes **weekly**; a weekly vLeap automation keeps the Falstaff guide current from the public Falstaff page.
 - Teams with appointment opening-hours sync enabled also refresh the Google place daily.

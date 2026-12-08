@@ -45,11 +45,12 @@ Always useful (confirm with `tools/list`):
 | Studio | `studio_send`, `studio_produce`, `studio_wait`, `studio_export` · elements and templates: see [Studio](/apps/studio#for-agents-mcp) and [Studio templates](/apps/studio-templates#mcp-tools) |
 | Memories | `create_memory`, `update_memory`, `search_memories` |
 | Skills | `list_skills`, `create_skill`, `update_skill`, `delete_skill` |
+| Shortcuts | `list_shortcuts`, `create_shortcut`, `update_shortcut`, `delete_shortcut` |
 | Documents / media | `list_documents`, `create_document`, … · `media_list`, `media_upload`, `media_update`, `media_delete` |
 | Private warps / apps | `list_private_warps`, `create_private_warp`, … · `create_private_app` |
 | Rooms | `list_rooms` (team-wide, optional `team` slug), `get_room_messages` |
 | Secrets | `secret_list`, `secret_status`, `secret_set`, `secret_clear` (keys/status only — never values) |
-| Misc | `execute`, `search`, `character_update`, `create_api_token`, `check_warp_executions` |
+| Misc | `execute`, `search`, `character_update`, `create_api_token`, `check_warp_executions`, `loyalty_leaderboard` |
 
 Native-app tools (Board, Shop, Contacts, Forms, …) are documented on each [native app](/apps/) page.
 
@@ -62,6 +63,25 @@ Create/reuse durable MCP rooms:
 Pass `room` into `prompt_agent`. Stream: `GET https://cortex.joai.ai/agents/stream/{roomId}?streamToken={streamToken}`
 
 Manage rooms in product under **Agent settings → Rooms**.
+
+## Room messages
+
+Every channel writes into a room; the room is the record, not the transport.
+
+- Inbound mail is written by the transport connector through `POST /v1/agents/{agent}/room/message` with `deliver: false` and `role: external`. The API resolves the contact and room and fires `room.message`.
+- Outbound sends use the contact message send action (`joai-contact-message-send`). It records the delivered message itself; pass `meta: { custom: { template: "..." } }` and the channel comes from the room integration.
+- Every outbound send that may be retried carries an `idempotencyKey`. A replay with the same key returns the stored message instead of sending a second one; a keyed send whose delivery failed releases its key so the retry can send exactly once.
+- The room message is the record; Nightmail, Resend, Gmail, IMAP and other providers are transport.
+
+## Room events
+
+Agents can subscribe to durable room events over MCP:
+
+| Event | Payload |
+| --- | --- |
+| `room.message` | `message.id`, `room`, `contactId`, `channel`, `role`, `text`, `subject`, `externalMessageId` |
+
+`room.message` fires once the message is stored, on any channel. Filter with `role` and `channel` in the subscription arguments. Use it for inbound handling instead of per-channel provider events; `item.created` and `item.updated` cover board items.
 
 ## Credits & usage
 
