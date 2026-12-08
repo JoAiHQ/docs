@@ -70,6 +70,7 @@ Every channel writes into a room; the room is the record, not the transport.
 
 - Inbound mail is written by the transport connector through `POST /v1/agents/{agent}/room/message` with `deliver: false` and `role: external`. The API resolves the contact and room and fires `room.message`.
 - Outbound sends use the contact message send action (`joai-contact-message-send`). It records the delivered message itself; pass `meta: { custom: { template: "..." } }` and the channel comes from the room integration.
+- Every outbound send that may be retried carries an `idempotencyKey`. A replay with the same key returns the stored message instead of sending a second one; a keyed send whose delivery failed releases its key so the retry can send exactly once.
 - The room message is the record; Nightmail, Resend, Gmail, IMAP and other providers are transport.
 
 ## Room events
