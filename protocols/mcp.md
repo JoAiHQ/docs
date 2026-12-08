@@ -72,7 +72,7 @@ Every channel writes into a room; the room is the record, not the transport.
 - One room message per provider message id. Before writing an inbound message, check `get_room_messages` for that `externalMessageId` and skip it if it already exists.
 - Outbound sends use the contact message send action (`joai-contact-message-send`). It records the delivered message itself; pass `meta: { custom: { template: "..." } }` and the channel comes from the room integration.
 - Every outbound send that may be retried carries an `idempotencyKey`. A replay with the same key returns the stored message instead of sending a second one; a keyed send whose delivery failed releases its key so the retry can send exactly once.
-- The room message is the record; Nightmail, Resend, Gmail, IMAP and other providers are transport, connected by a transport connector rather than a Chat SDK adapter.
+- The room message is the record; Nightmail, Resend, Gmail, IMAP and other providers are transport. Email providers sit on the Chat SDK adapter layer, one adapter per provider, selected by the integration.
 
 ## Room events
 
