@@ -69,7 +69,7 @@ Manage rooms in product under **Agent settings → Rooms**.
 Every channel writes into a room; the room is the record, not the transport.
 
 - Inbound mail is written by the transport connector through `POST /v1/agents/{agent}/room/message` with `deliver: false` and `role: external`. The API resolves the contact and room and fires `room.message`.
-- Outbound sends keep using the existing send action. It records the delivered message itself, with `meta.custom.template` such as the outreach template and the channel from the room integration.
+- Outbound sends use the contact message send action (`joai-contact-message-send`). It records the delivered message itself; pass `meta: { custom: { template: "..." } }` and the channel comes from the room integration.
 - The room message is the record; Nightmail, Resend, Gmail, IMAP and other providers are transport.
 
 ## Room events
