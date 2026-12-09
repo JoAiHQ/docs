@@ -32,7 +32,9 @@ Use chat warps / MCP when the agent should draft or schedule for you. Approving 
 - From Studio, **Schedule to Social** opens the composer with that source selected and **generates a caption** in your agent’s voice (regenerate anytime in the composer)
 - Edit a draft, failed, or cancelled post (scheduled, publishing, and published posts stay locked)
 - Schedule a time in your team timezone, or queue the post to go out on the next job run
-- Publish a ready draft immediately from the queue
+- Publish a ready draft immediately from the queue, or pull a scheduled post forward with **Publish now**
+- Track engagement after publish: Instagram, Facebook, LinkedIn and X metrics sync on a per-post curve — 5 min, 15 min, 30 min, 1 h, 2 h, 6 h, 12 h, 24 h, 48 h, 72 h, 7 days, 14 days — and a sweep repairs missed runs over the last 30 days. Instagram Stories use a shorter curve (5 min, 30 min, 2 h, 12 h) because story insights expire with the story after 24 hours, and store views, reach and replies. **Sync insights** pulls on demand
+- See a 30-day overview of totals, engagement by network/account/format and the best weekday/hour slots
 - **Share a link** on a draft, scheduled, or published post — anyone with the link sees a public preview (caption, media, format, network, and time), without signing in
 - **View post** on a published post — opens the live post on Instagram, X, Facebook, or LinkedIn
 - Cancel a scheduled post, or retry one that failed — failed publishes also notify the team with a one-tap retry link into `/social`
@@ -108,14 +110,17 @@ Upload media with `media_upload`, **or** pass a Studio `exportId` / `elementVari
 | `social-post-update` | Change a draft, failed, or cancelled post (caption, collaborators, format, media). Returns `shareUrl`. |
 | `social-post-schedule` | Queue a draft (with a time, or for the next job run). Returns `shareUrl`. |
 | `social-post-cancel` | Stop a scheduled post |
-| `social-post-list` | List posts, optionally by status or network — each item includes `shareUrl` when sharable |
+| `social-post-list` | List posts, optionally by status or network — each item includes `shareUrl` when sharable and `insights` (latest likes/comments/reach/views) when synced |
+| `social-post-analytics` | Read engagement analytics for published posts: totals, by network/account/format, best weekday/hour slots, daily series and the top posts by engagement. `days` defaults to 30 |
 | `social-post-delete` | Delete a post that is not currently publishing |
 
 On MCP, render a [Studio template](/apps/studio-templates) through the normal Studio project flow and pass the resulting `exportId` to `create_social_post`. Set `draft: false` to schedule immediately, or pass `scheduledAt`; omit both to keep a draft. `update_social_post` accepts `scheduledAt` to schedule a draft, failed, or cancelled post later.
 
 Warps never post to the networks themselves. Scheduling only enqueues JoAi's publish job; transient publish failures are retried internally with backoff.
 
-MCP tools: `create_social_post`, `update_social_post`, `cancel_social_post`, `list_social_posts`, `list_social_accounts`, `delete_social_post`. They are available only when Social Media is installed on the team.
+MCP tools: `create_social_post`, `update_social_post`, `cancel_social_post`, `list_social_posts`, `list_social_accounts`, `delete_social_post`, `get_social_post_analytics`. They are available only when Social Media is installed on the team.
+
+Use `get_social_post_analytics` to find the formats, topics and weekday/hour slots that score best, then repeat them in new posts.
 
 Call `list_social_accounts` before creating a post. When more than one profile or Facebook Page is connected, `accountId` is required — pass the chosen `accounts[].id`. Omitting it is only valid when exactly one account is connected.
 
