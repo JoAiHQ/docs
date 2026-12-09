@@ -25,6 +25,7 @@ Use chat warps / MCP when the agent should draft or schedule for you. Approving 
 
 - Choose Instagram, X, Facebook, or LinkedIn
 - When a network has more than one account (for example multiple Facebook Pages), pick which account to publish as
+- Invite **collaborators where the network supports them** — currently Instagram feed posts and Reels, up to 3 (stories don't support them)
 - Save a draft with a caption and optional images (Instagram drafts can be incomplete until you schedule)
 - Create a draft from a **Studio export** (`exportId`) or **element variation** (`elementVariationId`) — JoAi **copies** those stills onto the post and leaves the originals alone. A variation contributes all of its images, primary image first
 - Render a [Studio template](/apps/studio-templates) through a project export, then draft the post from that export (`create_social_post` with `exportId`)
@@ -103,8 +104,8 @@ Upload media with `media_upload`, **or** pass a Studio `exportId` / `elementVari
 | Warp | What it does |
 | --- | --- |
 | `social-accounts-list` | List connected profiles and Facebook Pages with their `accounts[].id` |
-| `social-post-create` | Draft, or schedule into the queue when `scheduledAt` is set. Pass `accountId` to publish as a specific profile or Page. Optional `format` for Instagram (`feed` \| `short` \| `story`). Optional `exportId` or `elementVariationId` copies stills onto the post. Returns `shareUrl` (public preview). |
-| `social-post-update` | Change a draft, failed, or cancelled post (caption, format, media). Returns `shareUrl`. |
+| `social-post-create` | Draft, or schedule into the queue when `scheduledAt` is set. `accountId` is required when more than one profile or Page is connected. Optional `collaborators` where supported (Instagram feed/Reels, max 3) and `format` for Instagram (`feed` \| `short` \| `story`). Optional `exportId` or `elementVariationId` copies stills onto the post. Returns `shareUrl` (public preview). |
+| `social-post-update` | Change a draft, failed, or cancelled post (caption, collaborators, format, media). Returns `shareUrl`. |
 | `social-post-schedule` | Queue a draft (with a time, or for the next job run). Returns `shareUrl`. |
 | `social-post-cancel` | Stop a scheduled post |
 | `social-post-list` | List posts, optionally by status or network — each item includes `shareUrl` when sharable |
@@ -116,9 +117,11 @@ Warps never post to the networks themselves. Scheduling only enqueues JoAi's pub
 
 MCP tools: `create_social_post`, `update_social_post`, `cancel_social_post`, `list_social_posts`, `list_social_accounts`, `delete_social_post`. They are available only when Social Media is installed on the team.
 
-Call `list_social_accounts` before creating a post when the team has more than one connected profile or Facebook Page, then pass the chosen `accounts[].id` as `accountId`. Omitting `accountId` uses the default profile or the default Facebook Page selected in the integration settings.
+Call `list_social_accounts` before creating a post. When more than one profile or Facebook Page is connected, `accountId` is required — pass the chosen `accounts[].id`. Omitting it is only valid when exactly one account is connected.
 
 `platform` is `instagram`, `x`, `facebook`, or `linkedin`. For Instagram, `format` is `feed` (default), `short`, or `story`. `scheduledAt` is an ISO time. Without a timezone, JoAi uses the team timezone.
+
+`collaborators` works wherever the network supports it — currently Instagram feed posts and Reels, up to 3 usernames without `@`. Instagram stories and other networks don't support collaborators.
 
 Account insights (reach, views, profile views, followers) use `metrics-query` / `query_metrics` with `source=instagram` and `resource` set to the numeric Instagram account id (max 30 days). See [Instagram](/integrations/instagram).
 
