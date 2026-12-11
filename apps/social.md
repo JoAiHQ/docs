@@ -27,8 +27,8 @@ Use chat warps / MCP when the agent should draft or schedule for you. Approving 
 - When a network has more than one account (for example multiple Facebook Pages), pick which account to publish as
 - Invite **collaborators where the network supports them** — currently Instagram feed posts and Reels, up to 3 (stories don't support them)
 - Save a draft with a caption and optional images (Instagram drafts can be incomplete until you schedule)
-- Create a draft from a **Studio export** (`exportId`) or **element variation** (`elementVariationId`) — JoAi **copies** those stills onto the post and leaves the originals alone. A variation contributes all of its images, primary image first
-- Render a [Studio template](/apps/studio-templates) through a project export, then draft the post from that export (`create_social_post` with `exportId`)
+- Create a draft from **Studio exports** (`exportIds`, one per slide) or an **element variation** (`elementVariationId`) — JoAi **copies** those stills onto the post and leaves the originals alone. A variation contributes all of its images, primary image first
+- Render a [Studio template](/apps/studio-templates) through a project export, then draft the post from that export (`create_social_post` with `exportIds`)
 - From Studio, **Schedule to Social** opens the composer with that source selected and **generates a caption** in your agent’s voice (regenerate anytime in the composer)
 - Edit a draft, failed, or cancelled post (scheduled, publishing, and published posts stay locked)
 - Schedule a time in your team timezone, or queue the post to go out on the next job run
@@ -45,7 +45,7 @@ Use chat warps / MCP when the agent should draft or schedule for you. Approving 
 
 Creating or scheduling a post asks for approval in chat, unless the agent is in auto mode. That approval only queues the post.
 
-Pass either `media` (team media IDs), `exportId`, or `elementVariationId` — not a mix. Video-only Studio exports do not attach stills for feed posts yet.
+Pass either `media` (team media IDs), `exportIds` (ordered, one per slide), or `elementVariationId` — not a mix. Video-only Studio exports do not attach stills for feed posts yet.
 
 Drafts are never published on their own: a post only goes out after it is scheduled (by a person in `/social`, or by an approved `create_social_post` / `update_social_post` with `scheduledAt`) and the publish job runs.
 
@@ -101,12 +101,12 @@ From chat / MCP, `create_social_post`, `update_social_post`, and `list_social_po
 
 ## For agents
 
-Upload media with `media_upload`, **or** pass a Studio `exportId` / `elementVariationId`, then:
+Upload media with `media_upload`, **or** pass Studio `exportIds` / `elementVariationId`, then:
 
 | Warp | What it does |
 | --- | --- |
 | `social-accounts-list` | List connected profiles and Facebook Pages with their `accounts[].id` |
-| `social-post-create` | Draft, or schedule into the queue when `scheduledAt` is set. `accountId` is required when more than one profile or Page is connected. Optional `collaborators` where supported (Instagram feed/Reels, max 3) and `format` for Instagram (`feed` \| `short` \| `story`). Optional `exportId` or `elementVariationId` copies stills onto the post. Returns `shareUrl` (public preview). |
+| `social-post-create` | Draft, or schedule into the queue when `scheduledAt` is set. `accountId` is required when more than one profile or Page is connected. Optional `collaborators` where supported (Instagram feed/Reels, max 3) and `format` for Instagram (`feed` \| `short` \| `story`). Optional `exportIds` (ordered, one per slide) or `elementVariationId` copies stills onto the post. Returns `shareUrl` (public preview). |
 | `social-post-update` | Change a draft, failed, or cancelled post (caption, collaborators, format, media). Returns `shareUrl`. |
 | `social-post-schedule` | Queue a draft (with a time, or for the next job run). Returns `shareUrl`. |
 | `social-post-cancel` | Stop a scheduled post |
@@ -114,7 +114,7 @@ Upload media with `media_upload`, **or** pass a Studio `exportId` / `elementVari
 | `social-post-analytics` | Read engagement analytics for published posts: totals, by network/account/format, best weekday/hour slots, daily series and the top posts by engagement. `days` defaults to 30 |
 | `social-post-delete` | Delete a post that is not currently publishing |
 
-On MCP, render a [Studio template](/apps/studio-templates) through the normal Studio project flow and pass the resulting `exportId` to `create_social_post`. Set `draft: false` to schedule immediately, or pass `scheduledAt`; omit both to keep a draft. `update_social_post` accepts `scheduledAt` to schedule a draft, failed, or cancelled post later.
+On MCP, render a [Studio template](/apps/studio-templates) through the normal Studio project flow and pass the resulting exports as `exportIds` in slide order to `create_social_post` — a single slide is a one-item array. Set `draft: false` to schedule immediately, or pass `scheduledAt`; omit both to keep a draft. `update_social_post` accepts `scheduledAt` to schedule a draft, failed, or cancelled post later.
 
 Warps never post to the networks themselves. Scheduling only enqueues JoAi's publish job; transient publish failures are retried internally with backoff.
 
