@@ -66,6 +66,12 @@ client.proposals.confirm(slug, password?, itemIds)
 
 The client-facing endpoints are `GET /v1/proposals/shared/{slug}` and `POST /v1/proposals/shared/{slug}/confirm`.
 
+## Branded proposal links
+
+Set the team's **Proposal link** under **Shop → Einstellungen → Storefront** to the client site's offer page, for example `https://ihre-website.at/angebot`. JoAi appends `?proposal={slug}` to that URL. Leave it empty to keep using the JoAi proposal page.
+
+The page itself is part of the client's JoAi Site — the site's domain, site key and content slug make the URL resolve. Do not create a separate site per proposal.
+
 ## Analytics
 
 Each shared proposal records client opens and confirmations as team events (`proposal_viewed`, `proposal_confirmed`). Shop → Proposals shows views, last opened and a 14-day trend for the last 90 days, plus the conversion rate; agents read the same data with `GET /v1/proposals/analytics?range=7|30|90`. The contact's Activity timeline also shows passive "Proposal opened" and "Proposal accepted" entries, with opening entries collapsed to one per proposal per day. Metadata and link-preview requests are not counted as views.
