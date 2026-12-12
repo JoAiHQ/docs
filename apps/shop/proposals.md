@@ -51,6 +51,7 @@ const client = createClient({ apiToken, team })
 client.proposals.create(input)
 client.proposals.list({ page, perPage })
 client.proposals.stats()
+client.proposals.analytics({ range })
 client.proposals.get(id)
 client.proposals.archive(id)
 client.proposals.publish(id)
@@ -64,6 +65,12 @@ client.proposals.confirm(slug, password?, itemIds)
 ```
 
 The client-facing endpoints are `GET /v1/proposals/shared/{slug}` and `POST /v1/proposals/shared/{slug}/confirm`.
+
+## Analytics
+
+Each shared proposal records client opens and confirmations as team events (`proposal_viewed`, `proposal_confirmed`). Shop → Proposals shows views, last opened and a 14-day trend for the last 90 days, plus the conversion rate; agents read the same data with `GET /v1/proposals/analytics?range=7|30|90`. The contact's Activity timeline also shows passive "Proposal opened" and "Proposal accepted" entries, with opening entries collapsed to one per proposal per day. Metadata and link-preview requests are not counted as views.
+
+Link previews are ignored, and repeated opens by the same contact collapse into one event per 10 minutes. A confirmation is recorded only when the quote is actually created, so retrying the confirmation does not count twice. Both event names are available as team-scoped event steps in [Funnels](/apps/funnels).
 
 ## For agents (MCP)
 
