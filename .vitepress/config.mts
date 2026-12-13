@@ -37,6 +37,7 @@ export default defineConfig({
           { text: 'Contacts', link: '/apps/contacts' },
           { text: 'Funnels', link: '/apps/funnels' },
           { text: 'Places', link: '/apps/places' },
+          { text: 'Challenges', link: '/apps/challenges' },
           { text: 'Routes', link: '/apps/routes' },
           { text: 'Loyalty', link: '/apps/loyalty' },
           { text: 'Campaigns', link: '/campaigns' },

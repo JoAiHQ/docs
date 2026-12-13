@@ -29,6 +29,10 @@ Loyalty is the points, rewards, tiers, and wallet-pass native app. Install **Loy
 
 On a contact’s **Loyalty** tab (Contacts app) you can enroll, add/redeem points, adjust balances, and view history.
 
+## Route stamps
+
+An integrated route can award a collectible stamp through the team's loyalty program. Each route place awards exactly one point once per member; loyalty tier multipliers and promotions do not increase that award. The integrating server completes a [challenge context](/apps/challenges) after every required challenge passes; JoAi validates the context and awards the configured collect point. Location is a device-reported signal, not proof against spoofing. Inactive places can be prepared before the integration is ready.
+
 ## Customer pass
 
 Members get a public pass page:
