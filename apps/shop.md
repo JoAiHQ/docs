@@ -75,6 +75,7 @@ Pass `details: []` (MCP) or nested `meta.details: []` (API) to clear all section
 **Tags:** first tag is the **category** (Shop → Products filter + storefront category chips); further tags are labels (e.g. Vegan). Category options for the Products filter come from `GET /v1/products/categories` (`categories` + `hasUntagged`). The Products list also filters by stock (`stock=out_of_stock|low_stock|in_stock|unlimited`; `low_stock` uses the team threshold, default 5), active state (`active=0|1`), and sorts via `sort=featured|name|price_asc|price_desc`. Product and service lists are paginated (`page` / `perPage`, with `meta.currentPage` / `meta.lastPage` / `meta.total`). Pass `all=1` for a single full-catalog response (capped).
 
 [Kiosk](/kiosk) uses English lowercase product tags as categories — see the kiosk tag list.
+- **API:** list/issue codes with `GET|POST /v1/coupons/{coupon}/codes`; look up, redeem and void with `GET /v1/coupon-codes/{code}`, `POST /v1/coupon-codes/{code}/redeem` and `DELETE /v1/coupon-codes/{code}`.
 
 ### Orders and quotes
 
