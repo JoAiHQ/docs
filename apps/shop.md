@@ -22,7 +22,7 @@ Shop is the commerce native app: catalog, orders, coupons, subscriptions, paymen
 | **Products** | Product catalog (variations, media, tags, structured details, store listing) |
 | **Services** | Bookable/sellable services (shared with [Appointments](/apps/appointments)) |
 | **Batches** | Shown when batch tracking is on: receive lots, inspect movements, adjust/transfer/block, and export a recall list |
-| **Coupons** | Discount codes (enable under Settings → Storefront first); list shows redemption count; open a coupon to see orders that used it |
+| **Coupons** | Discount codes and gift vouchers (enable under Settings → Storefront first); list shows redemption count; open a coupon to see orders that used it and, for vouchers, issue/redeem codes |
 | **Subscriptions** | Merchant view of customer subscriptions (cancel/resume) |
 | **Tables** | Food & drink teams only — open orders by table |
 
@@ -75,6 +75,17 @@ Pass `details: []` (MCP) or nested `meta.details: []` (API) to clear all section
 **Tags:** first tag is the **category** (Shop → Products filter + storefront category chips); further tags are labels (e.g. Vegan). Category options for the Products filter come from `GET /v1/products/categories` (`categories` + `hasUntagged`). The Products list also filters by stock (`stock=out_of_stock|low_stock|in_stock|unlimited`; `low_stock` uses the team threshold, default 5), active state (`active=0|1`), and sorts via `sort=featured|name|price_asc|price_desc`. Product and service lists are paginated (`page` / `perPage`, with `meta.currentPage` / `meta.lastPage` / `meta.total`). Pass `all=1` for a single full-catalog response (capped).
 
 [Kiosk](/kiosk) uses English lowercase product tags as categories — see the kiosk tag list.
+
+### Gift vouchers
+
+Coupons can be **discount codes** or **gift vouchers**. In the coupon form choose **Gift voucher**, set the voucher value, the validity in days (default 3 years) and the sale price, then choose **Digital** (emailed code) or **Printed** (physical card that is collected or shipped), and list it on the store if customers should be able to buy it.
+
+- **Selling:** a voucher is an ordinary order line. Codes are issued automatically when the order is confirmed (after payment/approval) and emailed with a QR code. Codes can also be issued manually from the voucher edit page.
+- **Redeeming:** open the voucher and use **Voucher codes** to look up or scan a code, redeem part of the balance or the full amount, and see the remaining balance and status. The Coupons screen also has a **Redeem voucher** button with the native QR scanner for quick counter use. Redemptions are recorded in the ledger.
+- **Bookings:** customers can enter a voucher code when booking; the code is attached to the appointment for staff to redeem on site.
+- **Lifecycle:** deactivate a voucher to stop selling it. A voucher that already has issued codes cannot be deleted (the ledger is preserved); users with issued codes can still redeem them.
+- **Presentation:** the coupon cover image is shown on the store card, the voucher page and the voucher email when one is attached.
+- **Wallet:** the voucher email links to a voucher page with **Add to Apple Wallet** / **Add to Google Wallet** buttons; the code remains the source of truth.
 - **API:** list/issue codes with `GET|POST /v1/coupons/{coupon}/codes`; look up, redeem and void with `GET /v1/coupon-codes/{code}`, `POST /v1/coupon-codes/{code}/redeem` and `DELETE /v1/coupon-codes/{code}`.
 
 ### Orders and quotes
@@ -275,7 +286,8 @@ If those are missing, the UI shows a permission lock and APIs return 403.
 | `update_order` | Status, dates, or invoice recipient; clear `invoiceContactId` to use the customer |
 | `notify_order` (`joai-order-notify`) | Send branded order confirmation to the customer contact as the executing agent (same path as Shop **Notify contact**) |
 | `list_orders` / `delete_order` | List or delete orders (`list_orders` is paginated — use `page` / `perPage`, max 50, and read `meta.lastPage` for more); `list_orders` accepts `couponId` to show redemptions for a coupon |
-| `create_coupon` / `update_coupon` / `delete_coupon` / `list_coupons` | Coupons (`list_coupons` includes `redemptionCount` for team members) |
+| `create_coupon` / `update_coupon` / `delete_coupon` / `list_coupons` | Coupons and gift vouchers (`list_coupons` includes `redemptionCount` for team members). Coupon create/update accept `type` (`discount`/`voucher`), `voucherValidityDays`, `price` (sale price in cents), `digital`, and a translatable `name`; for vouchers `amount` is the voucher value. |
+| `issue_coupon_codes` / `list_coupon_codes` / `lookup_coupon_code` / `redeem_coupon_code` / `void_coupon_code` | Voucher code lifecycle: issue one or more codes (optionally email them), list codes with balances/status, look up a code, redeem all or part of the balance, and void a code. |
 | `create_fulfillment` / `update_fulfillment` / `list_fulfillments` | Fulfillment |
 | `list_returns` / `update_return` | Returns (merchant list and updates; also shown in Shop → Returns) |
 
