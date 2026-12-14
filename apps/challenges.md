@@ -15,6 +15,8 @@ Install **Challenges** under **Team settings → Apps**. Challenges is the gener
 
 Supported content types are `quiz`, `observation`, `audio`, `ar`, `code`, `ordering`, `image-search`, `comparison`, `photo` and `review`. Prompts, choices, instructions, labels, transcripts and media alt text may be a string or a map of locale codes to strings. The optional `fact` feedback is plain text. Media must use HTTPS or a root-relative URL.
 
+Any content type may also carry an optional `preview`: an image with `url`, localized `alt` and an optional `credit`. It is participant-safe, so a route can show the station picture before the challenge is unlocked and while it is played.
+
 Evaluation policies are:
 
 | Policy | Used by | Verification |
