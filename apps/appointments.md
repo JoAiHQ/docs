@@ -16,6 +16,7 @@ Appointments is the booking native app: availability, capacity, requests, and a 
 ### Home
 
 - **New appointment** — team members can book a slot for one or more CRM contacts, choosing staff, service, and an available time; staff bookings skip customer notice/approval rules and are confirmed immediately
+- **Calendar & vouchers** — switch between calendar and list views, drag appointments to reschedule, block time, and open an appointment to preview the service, contacts, and vouchers. Staff can scan or look up gift vouchers and redeem one or more codes against the booked service up to its remaining price
 - **Upcoming meetings** — join video when configured, cancel, open contact, open [meeting summary](/apps/meeting) when linked
 - **Request queue** — approve or decline pending requests (food & drink teams may assign a **table** on approve)
 
