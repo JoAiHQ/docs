@@ -122,7 +122,7 @@ Before send, the UI shows how many recipients are **sendable** vs skipped. In th
 
 Use `{{name}}`-style tokens in the subject and/or body. Names may only contain **lowercase letters, numbers, and underscores** (`[a-z0-9_]+`).
 
-Every placeholder must be mapped, or it stays **empty** on send.
+Every placeholder must be mapped — static/contact in `templateParams` or an AI prompt in `aiParams`. Create, update, send, and test-send reject campaigns with unmapped placeholders (and placeholders mapped in both). If a mapped contact value resolves to an empty string, you can supply a fallback inline with `{{name|friend}}`; fallbacks are not supported for WhatsApp templates.
 
 ### Static / contact fields (`templateParams`)
 
@@ -152,7 +152,9 @@ Map a placeholder to a short prompt. At send time the campaign agent fills that 
 
 Rules:
 
+- Every placeholder in content or subject must be mapped; unmapped placeholders fail validation
 - A placeholder belongs in **either** `templateParams` **or** `aiParams`, not both
+- Optional fallback syntax `{{name|friend}}` renders `friend` when the mapped static/contact value is empty (not supported for WhatsApp)
 - `aiParams` requires an **agent** on the campaign
 - Not available for **WhatsApp**
 - The agent needs an active integration for the campaign channel
@@ -181,7 +183,7 @@ Editing a **pending** or **approved** campaign resets it to **draft** and clears
 | **Scheduled** | Send queued for a future time. **Cancel schedule** returns to draft. |
 | **Sending** | Delivery in progress. Can be **cancelled** if stuck. |
 | **Completed** | Finished. Can be archived, or retried for recipients that failed or were skipped. |
-| **Failed** | Finished with failures. Can be archived, or retried. |
+| **Failed** | Finished with zero successful deliveries (every recipient failed). Can be archived, or retried. Completed campaigns may still contain individual failed or skipped recipients. |
 
 ### Edit
 
@@ -197,11 +199,32 @@ On create, `scheduledAt` implies send. Create+send is atomic: if send fails (e.g
 
 **Cancel schedule** (`POST …/cancel-schedule`) is only available while **scheduled**. It clears `scheduledAt` and returns the campaign to **draft**.
 
-### Test send (email)
+### Duplicate
 
-Before a real blast, use **Send test** in the UI or `POST /v1/campaigns/{id}/send-test` with `{ "contactId": "…" }`.
+Every campaign card has **Duplicate** (`POST /v1/campaigns/{id}/duplicate`). It creates a fresh **draft** copy with the same channel, content, placeholders, agent, audience, and targeting rules, with counters and provider-approval state reset. The copy is named `<name> (copy)` (numbered if taken).
 
-- Email channel only; **existing contact with an email** required
+### Saved template library
+
+Teams can save reusable campaign content as **campaign templates** (name, channel, subject, content, language/category, placeholder mappings) and reuse them from the creator:
+
+- `GET /v1/campaign-templates` — list the team's templates
+- `POST /v1/campaign-templates` — save a template (`name`, `channel`, `content`, optional `subject`, `language`, `category`, `templateParams`, `aiParams`; names are unique per channel)
+- `PUT /v1/campaign-templates/{id}` — update a template
+- `DELETE /v1/campaign-templates/{id}` — delete a template
+
+Templates follow the same strict placeholder mapping rules as campaigns; WhatsApp templates require a language and category and cannot use AI params or fallback placeholders. In the UI, pick **Use template** in the creator to prefill channel, subject, content, and mappings, or **Save as template** from the create/edit form; the Campaigns page lists saved templates with delete.
+
+### Delivery
+
+Sending is handled **server-side in the background** — `SendCampaign` fans out one queued delivery job per sendable contact (or per app install for push), records outcomes per recipient, and completes the campaign when the remaining count reaches zero. No per-recipient approval step is required, so a scheduled campaign runs on its own. Scheduled campaigns are also swept periodically so a lost queue job cannot leave them stuck.
+
+### Test send
+
+Before a real blast, use **Send test** in the UI or `POST /v1/campaigns/{id}/send-test`.
+
+- **Email** accepts `{ "email": "you@company.com" }` — any address works, no CRM contact required. You can still pass `{ "contactId": "…" }` instead.
+- **SMS** uses `{ "contactId": "…" }` for a contact with a phone number.
+- **Push** uses `{ "installId": "…" }` (or a `contactId` with a subscribed install) for one device.
 - Assembles the real subject/body (placeholders, AI slots, HTML, unsubscribe footer) and delivers synchronously through the campaign agent
 - Subject is prefixed with `[TEST]`
 - Does **not** start the campaign, attach audience contacts, or update sent/skipped/failed counts
@@ -209,11 +232,11 @@ Before a real blast, use **Send test** in the UI or `POST /v1/campaigns/{id}/sen
 
 ### Cancel send
 
-Cancel is only available while **sending**. It closes open delivery approval cards and marks remaining contacts as failed so the campaign can leave the stuck state.
+Cancel is only available while **sending**. It stops in-flight delivery and marks remaining recipients as failed so the campaign can leave the stuck state. If nothing was delivered, the campaign ends as **failed**.
 
 ### Email HTML mode
 
-For **email** campaigns, set **`contentHtml`** on create/update. In the UI, HTML mode uses a dedicated visual editor with a formatting toolbar (plus a source toggle for raw HTML). The body is sent as HTML (fragment tags like `<p>` work — no full `<html>` document required). Plain-text campaigns keep the 5 000 character limit; HTML allows up to 50 000. The marketing **unsubscribe** footer is appended in HTML when applicable.
+For **email** campaigns, HTML is detected automatically whenever `content` contains markup — there is no separate flag. In the UI, HTML mode uses a dedicated visual editor with a formatting toolbar (plus a source toggle for raw HTML). The body is sent as HTML (fragment tags like `<p>` work — no full `<html>` document required). Plain-text campaigns keep the 5 000 character limit; HTML allows up to 50 000. The marketing **unsubscribe** footer is appended in HTML when applicable.
 
 ### Opens and clicks (Resend only)
 
@@ -259,8 +282,8 @@ Only **completed** and **failed** campaigns can be archived. Archived campaigns 
 3. Map every `{{placeholder}}` (static/contact or AI) and pick an agent when using AI
 4. Check the audience preview (sendable vs skipped)
 5. For WhatsApp: language + category, then submit for approval
-6. **Send test** to your inbox (email) or a device (push) — real delivery; does not start the campaign or attach the audience
-7. Send when ready (confirm dialog shows sendable count and auto-mode notes)
+6. **Send test** to any email address (email), a contact phone (SMS), or a device (push) — real delivery; does not start the campaign or attach the audience
+7. Send when ready (confirm dialog shows the sendable count; delivery then runs automatically in the background)
 
 Use the in-app message preview to sanity-check personalization before sending. Prefer **Send test** for a real round-trip.
 
@@ -278,12 +301,18 @@ Agent MCP tools (Campaigns app):
 | `list_installs` | List device installs for push (`joai-install-list`) — filter `pushStatus`, search `q` |
 | `campaign_stats` | Team campaign stats (`joai-campaign-stats`) |
 | `delete_campaign` | Delete a campaign (`joai-campaign-delete`) |
+| `submit_campaign` | Submit a WhatsApp draft for Meta template approval (`joai-campaign-submit`) |
+| `refresh_campaign_approval` | Refresh a WhatsApp template's Meta approval status (`joai-campaign-refresh-approval`) |
+| `list_campaign_templates` | List saved campaign templates (`joai-campaign-template-list`) |
+| `create_campaign_template` | Save reusable campaign content as a template (`joai-campaign-template-create`) |
+| `update_campaign_template` | Update a saved template's content and mappings (`joai-campaign-template-update`) |
+| `delete_campaign_template` | Delete a saved campaign template (`joai-campaign-template-delete`) |
 
 Related warps (often used from automations / form follow-ups):
 
 - `joai-campaign-send-contact` — send an existing campaign to one contact by email, optionally delayed (`2h`, `3d`, …)
 
-**Not exposed as dedicated MCP tools today:** update/edit, archive/unarchive, cancel send, list recipients, retry failed sends, WhatsApp submit/refresh. Use the JoAi UI (or HTTP API) for those.
+**Not exposed as dedicated MCP tools today:** update/edit, archive/unarchive, cancel send, list recipients, retry failed sends. Use the JoAi UI (or HTTP API) for those.
 
 Typical **push** flow via MCP (one Freigabe):
 
@@ -292,7 +321,7 @@ Typical **push** flow via MCP (one Freigabe):
 
 Draft-then-send still works: create without `send`, then `send_campaign`.
 
-When creating via MCP, pass placeholders explicitly — they are **not** inferred from `{{tokens}}` alone:
+When creating via MCP, pass placeholders explicitly — they are **not** inferred from `{{tokens}}` alone. Unmapped placeholders are rejected; use `{{name|friend}}` for an empty-value fallback on non-WhatsApp channels:
 
 ```json
 {
@@ -322,7 +351,7 @@ If `aiParams` is set and no `agentId` is passed, MCP defaults to the **connected
 
 Before `send_campaign`, call `preview_campaign_audience` (with `campaignId`, or `channel` plus `segmentId` / `tags` / `contactIds` / `installIds`) to confirm sendable recipients and skip reasons (`pending_consent`, `opted_out`, `missing_channel`, `approval_skipped`).
 
-After `send_campaign`, delivery may wait on warp approval when the sending agent is not in **auto mode**. Approve in JoAi or poll `check_warp_executions` until messages go out.
+After `send_campaign`, delivery runs automatically in the background on the server — no per-recipient approval is needed. Poll the campaign (`GET /v1/campaigns/{id}`) or its recipients to follow progress.
 
 For live schemas, call `tools/list` on the agent MCP endpoint. See also [MCP](/protocols/mcp) and the public [SKILL.md](https://joai.ai/SKILL.md).
 
