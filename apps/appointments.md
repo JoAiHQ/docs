@@ -15,8 +15,9 @@ Appointments is the booking native app: availability, capacity, requests, and a 
 
 ### Home
 
-- **New appointment** — team members can book a slot for one or more CRM contacts, choosing staff, service, and an available time; staff bookings skip customer notice/approval rules and are confirmed immediately
-- **Calendar & vouchers** — switch between calendar and list views, drag appointments to reschedule, block time, and open an appointment to preview the service, contacts, and vouchers. Staff can scan or look up gift vouchers and redeem one or more codes against the booked service up to its remaining price
+- **New appointment** — team members can book a slot for one or more CRM contacts, choosing an active team member as staff, service, and an available time; staff bookings skip customer notice/approval rules and are confirmed immediately
+- **Calendar & vouchers** — switch between calendar and list views, filter by staff member, drag appointments to reschedule, block time, and open an appointment to preview the service, contacts, and vouchers. Staff can scan or look up gift vouchers and redeem one or more codes against the booked service up to its remaining price
+- **Staff calendars** — staff are active accepted team members (users), not agents. Availability, time blocks, and booking capacity are tracked per staff member. The **booking agent** stays the team’s automation and routing identity for appointments: meetings are still recorded on that agent, while `staff` records the team member assigned to the appointment
 - **Upcoming meetings** — join video when configured, cancel, open contact, open [meeting summary](/apps/meeting) when linked
 - **Request queue** — approve or decline pending requests (food & drink teams may assign a **table** on approve)
 
@@ -25,10 +26,12 @@ Appointments is the booking native app: availability, capacity, requests, and a 
 1. Open **Appointments → Settings**
 2. Set timezone, weekly hours, capacity, buffers, min notice, max days ahead, slot interval
 3. Optional features: video/conference, service selection, payment at booking, require approval (plan-gated)
-4. **Booking agent** — which agent owns booking automations
+4. **Booking agent** — which agent owns booking automations and is recorded on booked meetings; when unset, the team’s first agent is used
 5. Notification email for the team
 6. Master **online booking** switch (disables the public page without uninstalling)
 7. **Appearance** — choose the public booking page theme and preview it before saving
+
+The booking page and MCP tools continue to work with the booking agent; staff endpoints in the app require `staffId` (a team member hashid) for staff availability, booking, and time blocks.
 
 Capacity can be limited **per booking** or **per person**. Booking themes change the public page’s surfaces, typography, spacing, and accent treatment without changing the flow; existing teams stay on the default theme until changed.
 
