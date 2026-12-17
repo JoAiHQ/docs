@@ -57,21 +57,21 @@ An asset stores its acquisition date, cost, residual value, useful life, vendor 
 
 ### Depreciation (AfA)
 
-Depreciation is straight-line and prorated by months in the acquisition year. Open **Depreciation run** for a fiscal year first: the preview lists one row per asset, the total and any blockers, for example a locked year or a missing ledger account. Nothing is written until you confirm.
+Depreciation is straight-line and prorated by months; the acquisition month counts in full, following Austrian practice. Open **Depreciation run** for a fiscal year first: the preview lists one row per asset, the total and any blockers, for example a locked year or a missing ledger account. Nothing is written until you confirm.
 
 Booking creates **one balanced journal entry per fiscal year** — debit the depreciation expense account (`AFA`) and credit each asset's asset account — dated 31 December. Booking the same year again is a no-op. If the year is already booked, reopen it: the entry is reversed with a linked reversal, the rows return to planned and the next booking creates a new run. A locked year cannot be booked or reopened.
 
-Low-value assets (category `gwg`, method `none`) are listed in the register with a book value of 0 and are not included in depreciation runs.
+Low-value assets (category `gwg`, method `none`) are listed in the register with a book value of 0 and are not included in depreciation runs. The GWG category is only accepted up to the configured threshold (default €1,000 net acquisition cost); v1 uses immediate write-off and does not offer the optional four-year spreading.
 
 ### Disposal
 
-Dispose an asset from its detail page or with the agent. Preview first: the preview shows the final pro-rata depreciation, book value, VAT (when a standard or exempt tax code is passed), gain or loss and the proposed journal lines. Booking puts the final depreciation and the write-off in one entry and stops future depreciation. Sale proceeds need a bank or cash account. A disposal cannot be reversed.
+Dispose an asset from its detail page or with the agent. Preview first: the preview shows the final pro-rata depreciation, book value, VAT (when a standard or exempt tax code is passed), gain or loss and the proposed journal lines. **Proceeds are entered gross, including VAT**; the VAT is extracted from the proceeds using the selected tax code. Booking puts the final depreciation and the write-off in one entry and stops future depreciation. Sale proceeds need a bank or cash account. A disposal cannot be reversed.
 
 ### Asset register
 
 The **Asset register** page shows the Anlagenspiegel (movements by category: opening cost, additions, disposals, closing cost, accumulated depreciation, year depreciation, closing book value) and the Anlagenverzeichnis per asset for a fiscal year. It is computed from booked depreciation and finalised only after the year's depreciation is booked. Reconciliation compares the register's closing book values with the ledger asset accounts and the year's booked depreciation with the depreciation expense account.
 
-Export the register as CSV or print it to PDF. To move from ProSaldo, import a CSV of your asset register (number, name, category, acquisition date, cost, useful life, opening book value, remaining useful life). Preview the rows first; duplicate numbers and invalid rows are skipped.
+Export the register as CSV or print it to PDF. The CSV includes each asset's acquisition date, disposal date, useful life, residual value, acquisition cost, movements and closing book value for the Anlagenverzeichnis. To move from ProSaldo, import a CSV of your asset register (number, name, category, acquisition date, cost, useful life, opening book value, remaining useful life). Preview the rows first, deselect anything you do not want, and import the confirmed rows; duplicate numbers and invalid rows are skipped.
 
 ## Agent tools
 
