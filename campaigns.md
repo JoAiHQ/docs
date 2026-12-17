@@ -12,6 +12,32 @@ Install the **Campaigns** native app under **Team settings → Apps** (see [Nati
 - Finished campaigns can be **archived**, and recipients that failed or were skipped can be **retried**
 - Email messages get an **unsubscribe** footer automatically when marketing consent URLs are available
 
+## Public subscribe
+
+Public websites can collect marketing email subscribers without a store login:
+
+```http
+POST {API_BASE}/v1/campaigns/subscribe
+X-Team: {team-slug}
+Content-Type: application/json
+
+{
+  "email": "jane@example.com",
+  "name": "Jane Doe",
+  "marketingConsent": true,
+  "locale": "de",
+  "sourceUrl": "https://example.com/offers"
+}
+```
+
+- `email` and `marketingConsent: true` are required; `name`, `locale`, and `sourceUrl` are optional. `locale` falls back to the team locale.
+- Team scoping is via the `X-Team` header, matching other team-scoped API endpoints — there is no team segment in the path.
+- Finds or creates the team’s CRM contact and records a **pending marketing consent** with source, IP, and user agent evidence.
+- Sends the standard double-opt-in confirmation email. The subscriber becomes sendable to campaigns only after confirming through the normal contact-consent link; unsubscribing uses the same link.
+- Repeated requests reuse a fresh pending consent or an already confirmed consent without creating duplicates or re-sending mail. A stale pending consent (older than 7 days) is superseded and a fresh confirmation is sent.
+- Returns `{ "data": { "status": "pending" } }` for a new or pending subscription, or `"confirmed"` when an existing confirmed consent is reused.
+- SDK: `client.campaigns.subscribe({ email, name, marketingConsent, locale, sourceUrl })`.
+
 ## Channels
 
 | Channel | Content | Placeholders | Extra requirements |
