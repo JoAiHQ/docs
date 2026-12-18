@@ -48,7 +48,7 @@ Always useful (confirm with `tools/list`):
 | Shortcuts | `list_shortcuts`, `create_shortcut`, `update_shortcut`, `delete_shortcut` |
 | Documents / media | `list_documents`, `create_document`, … · `media_list`, `media_upload`, `media_update`, `media_delete` |
 | Private warps / apps | `list_private_warps`, `create_private_warp`, … · `create_private_app` |
-| Rooms | `list_rooms` (team-wide, optional `team` slug), `get_room_messages` |
+| Rooms | `list_rooms` (team-wide, optional `team` slug), `get_room_messages`, `list_messages` (team-wide, filter by a message meta path) |
 | Secrets | `secret_list`, `secret_status`, `secret_set`, `secret_clear` (keys/status only — never values) |
 | Misc | `execute`, `search`, `character_update`, `create_api_token`, `check_warp_executions`, `loyalty_leaderboard` |
 
@@ -69,9 +69,14 @@ Manage rooms in product under **Agent settings → Rooms**.
 Every channel writes into a room; the room is the record, not the transport.
 
 - Inbound mail is written by the transport connector through `POST /v1/agents/{agent}/room/message` with `deliver: false` and `role: external`. The API resolves the contact and room and fires `room.message`.
+- One room message per provider message id. Before writing an inbound message, check `get_room_messages` for that `externalMessageId` and skip it if it already exists.
 - Outbound sends use the contact message send action (`joai-contact-message-send`). It records the delivered message itself; pass `meta: { custom: { template: "..." } }` and the channel comes from the room integration.
+- Set `deliver: false` (warp input `deliver`) to record a message that was typed and sent by hand outside JoAi: the message and its meta are stored on the contact/room and appear in the timeline, but nothing is dispatched and no campaign delivery is tracked.
+- Read outreach performance across every room with `list_messages` and a meta path filter such as `meta: "custom.template:probe-mainnet"`. The result is newest-first and paginated; the REST equivalent is `GET /v1/messages?team={team}&filter[meta]=custom.template:probe-mainnet`. A meta filter requires `created_after` (ISO date): it scans the team's messages, so the window keeps the query fast.
 - Every outbound send that may be retried carries an `idempotencyKey`. A replay with the same key returns the stored message instead of sending a second one; a keyed send whose delivery failed releases its key so the retry can send exactly once.
-- The room message is the record; Nightmail, Resend, Gmail, IMAP and other providers are transport.
+- Email replies continue the provider thread of the last message in the room, so a customer sees one conversation instead of a new mail per answer.
+- Attachments are uploaded to the email provider first and referenced by id; a provider refusal comes back as a delivery error with its status and a `retryable` flag, never as a silent drop.
+- The room message is the record; Nightmail, Resend, Gmail, IMAP and other providers are transport. Email providers sit on the Chat SDK adapter layer, one adapter per provider, selected by the integration.
 
 ## Room events
 

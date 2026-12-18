@@ -37,6 +37,7 @@ When an agent manages feeds through an action or MCP, it can explicitly select t
 
 - Device calendar connect is mobile-oriented (desktop shows it as unavailable)
 - OAuth failures (token exchange, missing refresh token) require reconnecting the provider
+- If Google or Microsoft grants only read access, the connection is rejected instead of silently connecting a read-only calendar; reconnect and allow event creation.
 - The feed URL must be a direct, publicly reachable HTTPS endpoint. Private-network URLs and redirects are rejected.
 - Only event data and the public properties chosen when configuring the feed are copied into updates. Team feeds are not a way to expose CRM data.
 

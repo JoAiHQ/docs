@@ -59,8 +59,8 @@ Each relation appears on both contacts, with the type shown from that contact’
 
 Contact stages are an ordered pipeline each team defines for itself — for example outreached, onboarding, onboarded. A stage has a stable `key` that agents and routines use, a display name, and a position that fixes the order.
 
-- **Stages** (`/contacts/stages`): add, rename, reorder and archive stages.
-- **Stage on a contact**: pick a stage in the contact panel. Every change records the time, the acting agent or user, and an optional reason.
+- **Stages** (`/contacts/stages`): add, rename, reorder and archive stages. The stage list returns the current number of contacts per stage as `count` and the number of contacts without a stage as `unassigned` — that is the pipeline funnel as a snapshot.
+- **Stage on a contact**: pick a stage in the contact panel. Every change records the time, the acting agent or user, and an optional reason. The contact list payload includes each contact's `stage`.
 - **Pipeline funnel**: read the team's `crm-pipeline` funnel in the **Funnels** app. It converts the same stage order into ordered conversion, drop-off and median time. Stage operations stay here; funnel definitions and metrics live in [Funnels](/apps/funnels).
 
 Stages are data, not code: another team can run a completely different pipeline without any change to the app.
@@ -68,6 +68,29 @@ Stages are data, not code: another team can run a completely different pipeline 
 ### Segments
 
 Reusable audiences for campaigns. **Create and manage segments in [Campaigns](/campaigns)** (list + inline creator while building a campaign). MCP segment tools still require the **Contacts** app installed.
+
+### Suppressions
+
+Contacts can be suppressed per channel (**email**, **WhatsApp**, **SMS**, **push**). A suppression blocks campaign and automation sends for that contact + channel and is the delivery-blocking source of truth for marketing consent, provider events and manual blocks.
+
+- **Reasons:** `hard_bounce`, `complaint`, `unsubscribe`, `consent_revoked`, `manual`, `invalid_address`.
+- **Sources:** `provider` (direct bounce/complaint webhook), `campaign` (provider event matched to a campaign message), `manual` (team action), `consent` (unsubscribe flow).
+- **API:**
+  - `GET /v1/contacts/suppressions` — team list; filters `channel`, `reason`, `search` (name/email/phone), paginated.
+  - `POST /v1/contacts/{id}/suppressions` — manually suppress a contact on a channel (`channel` required, optional `reason` default `manual`, optional `note`). Returns the suppression.
+  - `DELETE /v1/contacts/{id}/suppressions/{channel}` — lift the suppression; the contact can receive on that channel again.
+- **Provider ingestion:** `POST /cortex/contact-suppressions` accepts `{ event, contactId? | externalMessageId?, channel?, providerEventId?, note? }`; bounce/complaint events create or update the suppression idempotently by `providerEventId`.
+- **UI:** **Contacts → Suppressions** tab lists suppressions with search, channel/reason filters, pagination, “Suppress contact” dialog (contact selector, channel, reason, note), and **Lift** with confirmation.
+- Every suppression change writes a contact activity (`contact_suppressed` / `contact_suppression_lifted`) for the contact timeline. Lifting allows previously skipped recipients to be retried on campaigns; automation skips expose `suppressed` as a skip reason too.
+
+### Audience growth
+
+The **Contacts → Audience** tab shows subscribes, unsubscribes, new contacts, suppressions and net growth over time, plus a breakdown by acquisition source.
+
+- **API:** `GET /v1/contacts/audience-growth?from=&to=&interval=day|week` (defaults to the last 30 days, day buckets).
+- **Response:** `{ from, to, interval, totals: { audience, contactsAdded, subscribed, unsubscribed, suppressed, netGrowth }, series: [{ date, contactsAdded, subscribed, unsubscribed, suppressed, net }], sources: [{ source, count }] }`.
+- **Definitions:** `contactsAdded` counts new contacts created in range; `subscribed` counts confirmed marketing consents by `confirmed_at`; `unsubscribed` counts unsubscribed consents by `unsubscribed_at`; `suppressed` counts suppressions created in range; `netGrowth = subscribed - unsubscribed`; `sources` groups new contacts by `contacts.source` (`form`, `manual`, `api`, `mcp`, `import`, `site_event`, `agent`, `shop`, `automation`, `unknown`).
+- Contact create/find-or-create accepts an optional `source`; new contacts default to `manual`.
 
 ### Loyalty
 
@@ -110,7 +133,7 @@ Requires the **Contacts** app.
 | `list_contact_timeline` | Timeline |
 | `create_contact_relation` / `list_contact_relations` / `update_contact_relation` / `delete_contact_relation` | Link contacts, change a relation’s type, add notes, or remove a relation |
 | `list_segments` / `create_segment` / `delete_segment` | Segments (no `update_segment` — edit in Campaigns UI) |
-| `list_contact_stages` / `upsert_contact_stage` | Read or define the team's stages (key, name, position, archived) |
+| `list_contact_stages` / `upsert_contact_stage` | Read or define the team's stages (key, name, position, current contact count, archived) plus `unassigned`; `list_contacts` rows carry each contact's `stage` |
 | `set_contact_stage` | Move a contact onto a stage, with an optional reason |
 
 Warps such as `joai-contact-find-or-create` are preferred for onboarding. Pass `team` when operating outside the agent’s default team.
