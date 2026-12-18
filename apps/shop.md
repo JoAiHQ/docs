@@ -353,6 +353,10 @@ Live schemas: `tools/list`. See [MCP](/protocols/mcp) and [SKILL.md](https://joa
 - Prefer [contact find-or-create](/apps/contacts) — never duplicate buyers
 - Pair Smart Links table QR with kiosk (`?table=` / `lid=`) — see [Smart Links](/apps/smart-links)
 
+## Courses
+
+Shop products can be linked to one or more [Courses](/apps/courses). A paid or confirmed order automatically creates a course enrollment for the buyer contact (or matched/created contact from the buyer email). Canceled or returned orders revoke enrollments sourced from that order; manual enrollments remain active. Linking happens in the course editor via **Linked Shop products** or `productIds` on the Courses API.
+
 ## Related
 
 - [Native apps](/apps/)
@@ -362,3 +366,4 @@ Live schemas: `tools/list`. See [MCP](/protocols/mcp) and [SKILL.md](https://joa
 - [Appointments](/apps/appointments)
 - [Campaigns](/campaigns)
 - [Smart Links](/apps/smart-links)
+- [Courses](/apps/courses)

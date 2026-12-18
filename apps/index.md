@@ -35,7 +35,7 @@ You can change installs anytime under Apps.
 | Concept | Meaning |
 | --- | --- |
 | **Installed** | Listed under `Team settings → Apps` for this team |
-| **Sidebar** | Board, Accounting, Shop, Contacts, Funnels, Places, Routes, Campaigns, Automations, Forms, Appointments, Smart Links, News, Social Media, Studio, Artifacts, Documents, Sites, Meetings, Contracts |
+| **Sidebar** | Board, Accounting, Shop, Contacts, Funnels, Places, Routes, Campaigns, Automations, Forms, Appointments, Smart Links, News, Social Media, Studio, Artifacts, Documents, Sites, Meetings, Contracts, Courses |
 | **Chat / settings only** | Workspace (chat control + `/files`), Wallets, Heartbeats, Voice dictation |
 | **Plan lock** | Some apps need a higher plan — they show locked until you upgrade |
 | **MCP gating** | Agent tools for that app appear only when the app is installed on the team |
@@ -61,6 +61,7 @@ Native apps are **not** the same as:
 | **Campaigns** | Email, WhatsApp, SMS, push + segment audiences | [Campaigns](/campaigns) |
 | **Automations** | Welcome series, nurture drips, webhook enroll | [Automations](/automations) |
 | **Forms** | Build, publish, share, submissions | [Forms](/apps/forms) |
+| **Courses** | Team video courses, versioned content, enrollments, learner progress, Shop sales | [Courses](/apps/courses) |
 | **Appointments** | Policy, requests, public book page | [Appointments](/apps/appointments) |
 | **Reviews** | Review requests, ratings, public review routing | [Reviews](/apps/reviews) |
 | **Accounting** | Double-entry journal, order revenue bookings, bank statement import, VAT summary, period locks | [Accounting](/accounting) |
@@ -80,7 +81,7 @@ Native apps are **not** the same as:
 
 Related storefront surface (not a separate installable slug): **[Kiosk](/kiosk)** — touch ordering for your shop.
 
-Customer-facing hosts (store, forms, sites, passes): **[Public surfaces](/apps/public-surfaces)**.
+Customer-facing hosts (store, forms, courses, sites, passes): **[Public surfaces](/apps/public-surfaces)**.
 
 ## For agents
 
