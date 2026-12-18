@@ -117,6 +117,7 @@ Before send, the UI shows how many recipients are **sendable** vs skipped. In th
 | **Opted out** | Contact unsubscribed / opted out |
 | **Missing channel** | No usable address for this channel (email/phone/etc.) |
 | **Approval skipped** | Channel/approval rules excluded the contact |
+| **Suppressed** | Contact is suppressed for this channel (hard bounce, complaint, unsubscribe, manual, consent revoked, invalid address) — see [Contacts](/apps/contacts) |
 
 ## Placeholders
 
@@ -201,18 +202,18 @@ On create, `scheduledAt` implies send. Create+send is atomic: if send fails (e.g
 
 ### Duplicate
 
-Every campaign card has **Duplicate** (`POST /v1/campaigns/{id}/duplicate`). It creates a fresh **draft** copy with the same channel, content, placeholders, agent, audience, and targeting rules, with counters and provider-approval state reset. The copy is named `<name> (copy)` (numbered if taken).
+Every campaign card has **Duplicate** (`POST /v1/campaigns/{id}/duplicate`). It creates a fresh **draft** copy with the same channel, content (including preheader, blocks and A/B subject), placeholders, agent, audience, and targeting rules, with counters and provider-approval state reset. The copy is named `<name> (copy)` (numbered if taken).
 
 ### Saved template library
 
 Teams can save reusable campaign content as **campaign templates** (name, channel, subject, content, language/category, placeholder mappings) and reuse them from the creator:
 
 - `GET /v1/campaign-templates` — list the team's templates
-- `POST /v1/campaign-templates` — save a template (`name`, `channel`, `content`, optional `subject`, `language`, `category`, `templateParams`, `aiParams`; names are unique per channel)
+- `POST /v1/campaign-templates` — save a template (`name`, `channel`, `content`, optional `subject`, `preheader`, `blocks`, `language`, `category`, `templateParams`, `aiParams`; names are unique per channel)
 - `PUT /v1/campaign-templates/{id}` — update a template
 - `DELETE /v1/campaign-templates/{id}` — delete a template
 
-Templates follow the same strict placeholder mapping rules as campaigns; WhatsApp templates require a language and category and cannot use AI params or fallback placeholders. In the UI, pick **Use template** in the creator to prefill channel, subject, content, and mappings, or **Save as template** from the create/edit form; the Campaigns page lists saved templates with delete.
+Templates follow the same strict placeholder mapping rules as campaigns; WhatsApp templates require a language and category and cannot use AI params or fallback placeholders. In the UI, pick **Use template** in the creator to prefill channel, subject, preheader, blocks/content, and mappings, or **Save as template** from the create/edit form; the Campaigns page lists saved templates with edit and delete.
 
 ### Delivery
 
@@ -234,9 +235,28 @@ Before a real blast, use **Send test** in the UI or `POST /v1/campaigns/{id}/sen
 
 Cancel is only available while **sending**. It stops in-flight delivery and marks remaining recipients as failed so the campaign can leave the stuck state. If nothing was delivered, the campaign ends as **failed**.
 
-### Email HTML mode
+### Email content builder, preheader and HTML mode
 
-For **email** campaigns, HTML is detected automatically whenever `content` contains markup — there is no separate flag. In the UI, HTML mode uses a dedicated visual editor with a formatting toolbar (plus a source toggle for raw HTML). The body is sent as HTML (fragment tags like `<p>` work — no full `<html>` document required). Plain-text campaigns keep the 5 000 character limit; HTML allows up to 50 000. The marketing **unsubscribe** footer is appended in HTML when applicable.
+For **email** campaigns the creator offers two editing modes:
+
+- **Blocks** — build the email in a visual WYSIWYG canvas where blocks render like the real email and most text is edited directly in place. Use the type buttons to add heading, text, button, image, divider, spacer, and product blocks; drag the grip handle (or use the settings actions) to reorder; duplicate/remove blocks; and edit per-block settings such as heading level, alignment, link URL, image URL/alt text, product button, and spacer size. Blocks compile to responsive HTML stored in `content` (and the block array is stored in `blocks` for later editing). The canvas also supports undo/redo, a resolved-placeholder preview toggle, desktop/mobile width preview, and drag/keyboard reordering.
+- **Editor** — plain text or raw HTML with the formatting toolbar. HTML is detected automatically whenever `content` contains markup — there is no separate flag. The body is sent as HTML (fragment tags like `<p>` work — no full `<html>` document required). Plain-text campaigns keep the 5 000 character limit; HTML allows up to 50 000.
+
+**Preheader** (`preheader`, up to 255 chars, supports the same `{{placeholders}}` and strict mapping rules as subject/content) sets the inbox preview text. For HTML email it is injected as a hidden preheader element; for plain-text email it is prepended as the first line. Templates store `preheader` and `blocks` too.
+
+The marketing **unsubscribe** footer is appended in HTML when applicable.
+
+### A/B subject test
+
+Email and push campaigns can test two subject variants by setting `subjectB` alongside `subject`. Recipients are split roughly 50/50 deterministically per contact; the chosen variant is stored on the campaign contact (`variant`). The campaign resource returns `subjectB` and per-variant `variantStats` (`sent`, `opened`, `clicked`) so the card shows open-rate A vs B. Placeholders in `subjectB` follow the same strict mapping rules.
+
+### Resend to non-openers
+
+Completed or failed **email** campaigns expose **Resend to non-openers** (`POST /v1/campaigns/{id}/resend-non-openers`). It creates a fresh draft named `<name> (non-openers)` with the same content, preheader, blocks and A/B subject, attaches only contacts that were sent but have not opened or clicked, and resets approval/counters. Optional `waitDays` (0–90) skips recipients sent more recently than that. Subject to plan campaign limits.
+
+### Send checklist
+
+The send confirmation dialog includes a preflight checklist: sendable recipient count, preheader presence for email, active A/B test, automatic background delivery reminder, and a suggestion to send a test first. The creator preview can be rendered for a selected **preview contact** to check personalization on real data.
 
 ### Opens and clicks (Resend only)
 
@@ -258,7 +278,7 @@ In the Campaigns UI the counts on a campaign card (`failed`, `skipped`, and `sen
 **Retry** re-queues recipients that did not go out and can still be delivered:
 
 - **Failed** recipients are always retryable
-- **Skipped** recipients are retryable only when the reason can be resolved — **missing channel** (after adding an email/phone) or **approval skipped** (after approval)
+- **Skipped** recipients are retryable only when the reason can be resolved — **missing channel** (after adding an email/phone), **approval skipped** (after approval), or **suppressed** (after lifting the suppression)
 - **Opted out** and **pending consent** recipients are never retried
 - Retrying reopens a finished campaign to **sending**, clears the previous failure/skip, restores the remaining count, and dispatches the messages again
 

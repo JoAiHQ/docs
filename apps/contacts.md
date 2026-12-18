@@ -69,6 +69,29 @@ Stages are data, not code: another team can run a completely different pipeline 
 
 Reusable audiences for campaigns. **Create and manage segments in [Campaigns](/campaigns)** (list + inline creator while building a campaign). MCP segment tools still require the **Contacts** app installed.
 
+### Suppressions
+
+Contacts can be suppressed per channel (**email**, **WhatsApp**, **SMS**, **push**). A suppression blocks campaign and automation sends for that contact + channel and is the delivery-blocking source of truth for marketing consent, provider events and manual blocks.
+
+- **Reasons:** `hard_bounce`, `complaint`, `unsubscribe`, `consent_revoked`, `manual`, `invalid_address`.
+- **Sources:** `provider` (direct bounce/complaint webhook), `campaign` (provider event matched to a campaign message), `manual` (team action), `consent` (unsubscribe flow).
+- **API:**
+  - `GET /v1/contacts/suppressions` — team list; filters `channel`, `reason`, `search` (name/email/phone), paginated.
+  - `POST /v1/contacts/{id}/suppressions` — manually suppress a contact on a channel (`channel` required, optional `reason` default `manual`, optional `note`). Returns the suppression.
+  - `DELETE /v1/contacts/{id}/suppressions/{channel}` — lift the suppression; the contact can receive on that channel again.
+- **Provider ingestion:** `POST /cortex/contact-suppressions` accepts `{ event, contactId? | externalMessageId?, channel?, providerEventId?, note? }`; bounce/complaint events create or update the suppression idempotently by `providerEventId`.
+- **UI:** **Contacts → Suppressions** tab lists suppressions with search, channel/reason filters, pagination, “Suppress contact” dialog (contact selector, channel, reason, note), and **Lift** with confirmation.
+- Every suppression change writes a contact activity (`contact_suppressed` / `contact_suppression_lifted`) for the contact timeline. Lifting allows previously skipped recipients to be retried on campaigns; automation skips expose `suppressed` as a skip reason too.
+
+### Audience growth
+
+The **Contacts → Audience** tab shows subscribes, unsubscribes, new contacts, suppressions and net growth over time, plus a breakdown by acquisition source.
+
+- **API:** `GET /v1/contacts/audience-growth?from=&to=&interval=day|week` (defaults to the last 30 days, day buckets).
+- **Response:** `{ from, to, interval, totals: { audience, contactsAdded, subscribed, unsubscribed, suppressed, netGrowth }, series: [{ date, contactsAdded, subscribed, unsubscribed, suppressed, net }], sources: [{ source, count }] }`.
+- **Definitions:** `contactsAdded` counts new contacts created in range; `subscribed` counts confirmed marketing consents by `confirmed_at`; `unsubscribed` counts unsubscribed consents by `unsubscribed_at`; `suppressed` counts suppressions created in range; `netGrowth = subscribed - unsubscribed`; `sources` groups new contacts by `contacts.source` (`form`, `manual`, `api`, `mcp`, `import`, `site_event`, `agent`, `shop`, `automation`, `unknown`).
+- Contact create/find-or-create accepts an optional `source`; new contacts default to `manual`.
+
 ### Loyalty
 
 Program settings, scanner, and members live in **[Loyalty](/apps/loyalty)**. On a contact’s **Loyalty** tab you can still enroll, add/redeem points, adjust balances, and view history when Loyalty is installed.
