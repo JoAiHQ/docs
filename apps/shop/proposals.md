@@ -4,7 +4,7 @@ A client proposal is a configurable, shareable scope created after a discovery c
 
 ## How it works
 
-1. Compose a proposal for one JoAi contact from the team’s existing services or product variations. A coupon can be attached when it applies.
+1. Compose a proposal for one JoAi contact from the team’s existing services or product variations. Add a **custom item** when the scope is a one-time setup or service that should not clutter the catalog. A coupon can be attached when it applies.
 2. Mark foundation work as required. The client can review it but cannot remove it. Optional items remain selectable on the shared page.
 3. Share the private link returned by the API. When an access code is configured, pass it only via the `X-Proposal-Password` header on the public endpoints.
 4. The client reviews the selection in a confirmation dialog, then confirms once.
@@ -19,6 +19,7 @@ A quote is a pre-order, not an invoice:
 - No invoice number or invoice PDF is created at quote time.
 - No subscription is created, even when the selected services are recurring.
 - Inventory is not reserved at quote time.
+- Custom proposal items become one-time custom order lines with the team’s default tax class. They do not create a catalog service or product. Recurring scope still needs a catalog service or product variation because subscriptions depend on it.
 
 The quote becomes an order when the team accepts/confirms it through the normal order status flow. Inventory, invoice, and billing behavior then apply according to the team’s stock and payment configuration.
 
@@ -40,7 +41,12 @@ Proposal endpoints:
 - `PUT /v1/proposals/{id}/items/{itemId}` — update one item
 - `DELETE /v1/proposals/{id}/items/{itemId}` — remove one item
 
-Item price overrides are in cents. A proposal must keep at least one item. Removing the last member of a choice group clears that group.
+Each item is either a catalog item or a custom item:
+
+- **Catalog item:** `{ id, type: "service" | "productVariation", required?, quantity?, minimumTermDays?, choiceGroup?, position?, price? }`. `price` is an optional unit-price override in cents.
+- **Custom item:** `{ type: "custom", name, description?, price, required?, quantity?, minimumTermDays?, choiceGroup?, position? }`. `price` is the fixed unit price in cents; `name` and `price` are required. Custom items are one-time only and have no catalog ID.
+
+A proposal must keep at least one item. Removing the last member of a choice group clears that group. `name` and `description` can only be updated on custom items, and a custom item’s price cannot be cleared. On catalog items, sending `price: null` restores the catalog price.
 
 Proposal admin endpoints are team-scoped. Create the client with the active team once and omit team arguments from the calls:
 
@@ -72,6 +78,8 @@ Set the team's **Proposal link** under **Shop → Einstellungen → Storefront**
 
 The page itself is part of the client's JoAi Site — the site's domain, site key and content slug make the URL resolve. Do not create a separate site per proposal.
 
+Agents with team-manage access can set the same value through MCP with `update_team_settings` (`key: proposals.share_base_url`).
+
 ## Analytics
 
 Each shared proposal records client opens and confirmations as team events (`proposal_viewed`, `proposal_confirmed`). Shop → Proposals shows views, last opened and a 14-day trend for the last 90 days, plus the conversion rate; agents read the same data with `GET /v1/proposals/analytics?range=7|30|90`. The contact's Activity timeline also shows passive "Proposal opened" and "Proposal accepted" entries, with opening entries collapsed to one per proposal per day. Metadata and link-preview requests are not counted as views.
@@ -84,20 +92,20 @@ Requires the **Shop** app. Proposal tools are part of Shop admin tooling:
 
 | Tool | Purpose |
 | --- | --- |
-| `create_client_proposal` | Create a proposal from service/product variation IDs. Returns `id` and `shareUrl`; does **not** create a quote. |
+| `create_client_proposal` | Create a proposal from service/product variation IDs or one-time custom items. Returns `id` and `shareUrl`; does **not** create a quote. |
 | `list_client_proposals` | List proposals with status (`draft`, `sent`, `converted`, `expired`, `archived`) and `quoteId`. |
 | `get_client_proposal` | Read one proposal with its items, status, share URL, and quote. |
 | `set_client_proposal_items` | Replace the complete item list, for example to restructure a proposal or dissolve choice groups. |
-| `add_client_proposal_item` | Add one service or product variation to a proposal. |
-| `update_client_proposal_item` | Update required flag, quantity, minimum term, choice group, position, or price override. |
+| `add_client_proposal_item` | Add one service, product variation, or one-time custom item to a proposal. |
+| `update_client_proposal_item` | Update required flag, quantity, minimum term, choice group, position, or price; on custom items also name and description. |
 | `remove_client_proposal_item` | Remove one item. The last remaining item cannot be removed. |
 | `archive_client_proposal` | Hide an editable proposal from the default list and public share page. |
 | `publish_client_proposal` | Mark a proposal ready to share. This does not send an email. |
 | `delete_client_proposal` | Delete a draft, expired, or archived proposal. Sent, converted, and quoted proposals cannot be deleted. |
 
-Key inputs for `create_client_proposal`: `contactId`, `title`, `items` (`id`, `type: service|productVariation`, `required`, optional `quantity`/`position`/`minimumTermDays`/`choiceGroup`), optional `objective`, `intro`, `nextStep`, `agreements`, `couponId`, `validUntil`, `password`, and `send` (default `true`).
+Key inputs for `create_client_proposal`: `contactId`, `title`, `items` (`id` + `type: service|productVariation`, or `type: custom` with `name`, optional `description`, and `price` in cents), optional `required`/`quantity`/`position`/`minimumTermDays`/`choiceGroup`, optional `objective`, `intro`, `nextStep`, `agreements`, `couponId`, `validUntil`, `password`, and `send` (default `true`).
 
-Item tools use `proposalId` plus `items` or `itemId`. `price` is an optional unit-price override in cents. `update_client_proposal_item` accepts `null` for `minimumTermDays`, `choiceGroup`, or `price` to clear the value and restore the catalog price for `price`.
+Item tools use `proposalId` plus `items` or `itemId`. For catalog items `price` is an optional unit-price override in cents. For custom items `name`, optional `description`, and fixed `price` in cents are part of the item; `update_client_proposal_item` updates them directly. `update_client_proposal_item` accepts `null` for `minimumTermDays`, `choiceGroup`, or catalog `price` to clear the value and restore the catalog price. Custom item prices cannot be cleared.
 
 Use the returned `shareUrl`; do not rebuild it. There is no MCP confirm tool — the client confirms on the public page, which creates the single quote idempotently.
 
@@ -113,6 +121,6 @@ Do not construct or rewrite the share URL. JoAi hosts the offer page and renders
 
 ## Automating from discovery notes
 
-Use the **Create a client proposal** JoAi action after the notes have been reviewed. It accepts a contact, catalog item IDs, required flags, tailored copy, an optional coupon, expiry, and access code.
+Use the **Create a client proposal** JoAi action after the notes have been reviewed. It accepts a contact, catalog items or one-time custom items, required flags, tailored copy, an optional coupon, expiry, and access code.
 
-Prefer composing existing services/product variations over duplicating catalog data, and never invent contacts or customer emails for tests.
+Prefer existing services/product variations when the offering is reusable, bookable, or recurring. Use custom one-time items for bespoke setup or scope so the service catalog stays clean. Never invent contacts or customer emails for tests.
