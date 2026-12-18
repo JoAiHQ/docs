@@ -256,7 +256,27 @@ Connect a payment account under **Payments** before online pay works. You can di
 | Store | `https://store.joai.ai/{locale}/{team}` |
 | Kiosk | `https://store.joai.ai/{locale}/{team}/kiosk` |
 | Booking (if Appointments) | store book URL / [Sites](/sites) |
+| Bank transfer embed | `https://store.joai.ai/{locale}/{team}/embed` |
 | Order / subscription portal | Pay; request returns (*Retoure beantragen*: items, qty, reason) once items are shipped or picked up; subscription **skip / pause / resume delivery** via portal (`create_portal_session`) |
+
+### Bank transfer embed
+
+Embed a SEPA bank-transfer QR for a public team: `https://store.joai.ai/{locale}/{team}/embed`. Requires complete EUR bank details (`bankAccountHolder`, `bankIban`, `bankBic`) under **Shop → Settings → General → Bank details**.
+
+- No `amount` query: shows an amount input and generates/updates the SEPA QR live.
+- `amount` query (e.g. `25` or `25.50`, max 2 decimals): fixed-amount mode, QR only.
+- Optional `reference` query: encoded into the QR and shown in input mode (max 140 chars).
+
+It does not create an order or record a payment; the reference is for manual reconciliation.
+
+```html
+<iframe
+  src="https://store.joai.ai/en/my-shop/embed?amount=25.00&reference=INV-123"
+  title="Bank transfer"
+  style="width:100%;max-width:360px;min-height:340px;border:0;"
+  loading="lazy"
+></iframe>
+```
 
 Full host map: [Public surfaces](/apps/public-surfaces).
 

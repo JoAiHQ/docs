@@ -10,6 +10,7 @@ JoAi hosts customer-facing apps on dedicated domains. These are separate from th
 | **Kiosk** | `store.joai.ai` | `/{locale}/{team}/kiosk` |
 | **Booking** | `store.joai.ai` | `/{locale}/{team}/book` |
 | **Booking embed** | `store.joai.ai` | `/{locale}/{team}/book/embed` |
+| **Bank transfer embed** | `store.joai.ai` | `/{locale}/{team}/embed` |
 | **Booking + service** | `store.joai.ai` | `/{locale}/{team}/book/{serviceSlug}` |
 | **Orders portal** | `store.joai.ai` | `/{locale}/{team}/…` portal links |
 | **Coupons / events / services** | `store.joai.ai` | storefront sections when enabled |
@@ -31,6 +32,7 @@ https://store.joai.ai/en/my-shop
 https://store.joai.ai/en/my-shop/kiosk?table=3&lid=…
 https://store.joai.ai/en/my-shop/book
 https://store.joai.ai/en/my-shop/book/embed
+https://store.joai.ai/en/my-shop/embed?amount=25.00&reference=INV-123
 https://store.joai.ai/en/my-shop/book/haircut
 https://store.joai.ai/en/pass/{contactId}
 https://store.joai.ai/en/blueprint/{slug}
