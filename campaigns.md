@@ -209,11 +209,11 @@ Every campaign card has **Duplicate** (`POST /v1/campaigns/{id}/duplicate`). It 
 Teams can save reusable campaign content as **campaign templates** (name, channel, subject, content, language/category, placeholder mappings) and reuse them from the creator:
 
 - `GET /v1/campaign-templates` — list the team's templates
-- `POST /v1/campaign-templates` — save a template (`name`, `channel`, `content`, optional `subject`, `preheader`, `blocks`, `language`, `category`, `templateParams`, `aiParams`; names are unique per channel)
+- `POST /v1/campaign-templates` — save a template (`name`, `channel`, `content`, optional `subject`, `subjectB`, `preheader`, `blocks`, `language`, `category`, `templateParams`, `aiParams`; names are unique per channel)
 - `PUT /v1/campaign-templates/{id}` — update a template
 - `DELETE /v1/campaign-templates/{id}` — delete a template
 
-Templates follow the same strict placeholder mapping rules as campaigns; WhatsApp templates require a language and category and cannot use AI params or fallback placeholders. In the UI, pick **Use template** in the creator to prefill channel, subject, preheader, blocks/content, and mappings, or **Save as template** from the create/edit form; the Campaigns page lists saved templates with edit and delete.
+Templates follow the same strict placeholder mapping rules as campaigns; A/B subjects (`subjectB`) are stored on email and push templates (requiring `subject`, matching campaign rules). WhatsApp templates require a language and category and cannot use AI params or fallback placeholders. In the UI, pick **Use template** in the creator to prefill channel, subject, subjectB, preheader, blocks/content, and mappings, or **Save as template** from the create/edit form; the Campaigns page lists saved templates with preview, edit, and delete. The template editor can configure A/B subjects and preview them.
 
 ### Delivery
 
@@ -239,16 +239,33 @@ Cancel is only available while **sending**. It stops in-flight delivery and mark
 
 For **email** campaigns the creator offers two editing modes:
 
-- **Blocks** — build the email in a visual WYSIWYG canvas where blocks render like the real email and most text is edited directly in place. Use the type buttons to add heading, text, button, image, divider, spacer, and product blocks; drag the grip handle (or use the settings actions) to reorder; duplicate/remove blocks; and edit per-block settings such as heading level, alignment, link URL, image URL/alt text, product button, and spacer size. Blocks compile to responsive HTML stored in `content` (and the block array is stored in `blocks` for later editing). The canvas also supports undo/redo, a resolved-placeholder preview toggle, desktop/mobile width preview, and drag/keyboard reordering.
-- **Editor** — plain text or raw HTML with the formatting toolbar. HTML is detected automatically whenever `content` contains markup — there is no separate flag. The body is sent as HTML (fragment tags like `<p>` work — no full `<html>` document required). Plain-text campaigns keep the 5 000 character limit; HTML allows up to 50 000.
+- **Blocks** is the default for new emails. **Add block** opens a three-step picker: choose a **type** (heading, text, button, image, divider, spacer, product, coupon, or **Row**), enter or select its **content**, then choose a **layout variant** from visual previews. The new block is added after the selected block. Edit text directly on the canvas; use the grip to drag blocks, or move, duplicate, and remove them in **Block settings**. Image blocks and custom product images pick from the team Media library or upload a new image there. Unsaved campaign and template edits trigger a leave confirmation and browser unload warning; the campaign page back button also asks before discarding. Settings also lets you change the layout variant, alignment, links, images, coupon code/value, and row items. Inserting a contact placeholder puts it at the cursor in the block’s main text and maps it to the contact field if it has no mapping yet. Use **Undo** and **Redo** to revisit block edits. **Preview email** shows the rendered HTML at desktop or mobile width, with the subject, preheader, and placeholder values for the selected preview contact. Blocks are stored in `blocks` (with optional `variant` and `row.items`) and the generated HTML in `content`.
+- **Edit code** switches the email content to the editor (and **Back to blocks** returns). Editor supports plain text or raw HTML with a formatting toolbar; HTML has visual and source views. Converting an existing HTML draft to **Blocks** requires confirmation because it keeps the visible text but removes formatting, links, and images. HTML is detected automatically whenever `content` contains markup — there is no separate flag. The body is sent as HTML (fragment tags like `<p>` work — no full `<html>` document required). Plain-text campaigns keep the 5 000 character limit; HTML allows up to 50 000.
 
 **Preheader** (`preheader`, up to 255 chars, supports the same `{{placeholders}}` and strict mapping rules as subject/content) sets the inbox preview text. For HTML email it is injected as a hidden preheader element; for plain-text email it is prepended as the first line. Templates store `preheader` and `blocks` too.
+
+**Preview across channels:** Previews focus on the message itself without fake status bars, contact headers, or composer inputs. The email preview shows sender, recipient, subject, preheader, and the rendered email body (plain text or sandboxed HTML), with desktop and mobile width controls in the block editor. WhatsApp, SMS, and Push previews render the message bubble or notification card; picking a preview contact resolves personalization for that person. Push labels the subject as **Title** and can A/B test it. Switching a new campaign from email to a text channel converts HTML content to plain text and clears visual blocks so email markup is not sent as an SMS or WhatsApp message.
+
+**Shop products, coupons and rows:** Choose **Product** or **Coupon** and search the team's Shop catalog. Product results show a thumbnail and price when available; coupon results show the discount, checkout code, and expiry. A block is added only after you select an item. **Row** collects two or three products or coupons and places them side by side (equal columns or highlighted first). Use **Add custom product** to enter a product manually. Catalog blocks keep the details you reviewed; use **Replace**, **Refresh details**, or **Edit items** in the editor to update them. The send checklist flags catalog products that are no longer public and coupons that are unavailable, have changed code, or will expire by the scheduled send time. Checkout still applies the current coupon rules.
+
+**Layout variants (frontend-defined):**
+- Heading: classic, display, eyebrow
+- Paragraph/text: body, lead, quote
+- Button: solid, pill, outline
+- Image: rounded, framed, full width
+- Divider: solid, dashed, short accent
+- Spacer: compact, standard, large
+- Product: card, image left, minimal
+- Coupon: ticket, banner, inline
+- Row: equal columns, feature first
+
+Existing blocks without `variant` keep the default layout.
 
 The marketing **unsubscribe** footer is appended in HTML when applicable.
 
 ### A/B subject test
 
-Email and push campaigns can test two subject variants by setting `subjectB` alongside `subject`. Recipients are split roughly 50/50 deterministically per contact; the chosen variant is stored on the campaign contact (`variant`). The campaign resource returns `subjectB` and per-variant `variantStats` (`sent`, `opened`, `clicked`) so the card shows open-rate A vs B. Placeholders in `subjectB` follow the same strict mapping rules.
+A/B subject testing is available for **email and push** campaigns and can be saved/reused in campaign templates. Set `subjectB` alongside `subject` (both required); other channels reject `subjectB`. Recipients are split roughly 50/50 deterministically per contact (email/SMS/WhatsApp contact rows) or per app install (push), and the selected variant is stored on the delivery row (`campaign_contacts.variant` or `campaign_installs.variant`). Retries keep the same variant. The campaign editor preview switches between variants A and B, and **Send test** lets you test either variant. The campaign resource returns `subjectB` and per-variant `variantStats` (`sent`, `opened`, `clicked`) from the correct table so cards show open-rate A vs B. Placeholders in `subjectB` follow the same strict mapping rules. MCP `create_campaign`, `create_campaign_template`, `update_campaign_template`, and the matching warps accept `subjectB` as well.
 
 ### Resend to non-openers
 
@@ -313,7 +330,11 @@ Agent MCP tools (Campaigns app):
 
 | Tool | Purpose |
 | --- | --- |
-| `create_campaign` | Create (`joai-campaign-create`) — email / WhatsApp / SMS / push; optional `installIds` for push. Prefer `send=true` or `scheduledAt` for email/SMS/push so create+delivery is **one Freigabe**. Omit both for draft-only. |
+| `create_campaign` | Create (`joai-campaign-create`) — email / WhatsApp / SMS / push; optional `installIds` for push and optional `subjectB` for email/push A/B tests (requires `subject`). Prefer `send=true` or `scheduledAt` for email/SMS/push so create+delivery is **one Freigabe**. Omit both for draft-only. For email drafts, pass structured `draftBlocks` (instead of `content`) with layout variants, Shop `productSlug` / `couponId` references, and 2–3 item rows; the response returns `reviewUrl` for the editable draft. |
+| `update_campaign` | Partial edit (`joai-campaign-update`, `PATCH /v1/campaigns/{id}`) — update name, subject/subjectB, preheader, content/blocks, placeholder mappings, agent, or audience; omitted fields stay unchanged. Set `archived: true/false` by itself to archive or restore a completed/failed campaign. |
+| `cancel_campaign` | Stop an in-flight send, or set `scheduled: true` to cancel a scheduled send and return it to draft (`joai-campaign-cancel` / `joai-campaign-cancel-schedule`). |
+| `list_campaign_recipients` | List campaign recipients with status, skip reason, retryability, and pagination (`joai-campaign-recipients`); optional status filter. |
+| `retry_campaign_recipients` | Retry failed/skipped recipients, optionally limited to `contactIds` or `installIds` (`joai-campaign-retry`). |
 | `preview_campaign_audience` | Preview sendable vs skipped (`joai-campaign-audience-preview`) — call before blasting an existing draft, or with targeting fields before create |
 | `send_campaign` | Start delivery for an **existing** draft (`joai-campaign-send`); optional `scheduledAt` (ISO 8601, future). Prefer create with `send`/`scheduledAt` for new campaigns. |
 | `send_campaign_test` | Smoke-test a draft to one `contactId` (email) or `installId` (push) (`joai-campaign-send-test`) |
@@ -325,14 +346,37 @@ Agent MCP tools (Campaigns app):
 | `refresh_campaign_approval` | Refresh a WhatsApp template's Meta approval status (`joai-campaign-refresh-approval`) |
 | `list_campaign_templates` | List saved campaign templates (`joai-campaign-template-list`) |
 | `create_campaign_template` | Save reusable campaign content as a template (`joai-campaign-template-create`) |
-| `update_campaign_template` | Update a saved template's content and mappings (`joai-campaign-template-update`) |
+| `update_campaign_template` | Update a saved template's content, subject/subjectB, and mappings (`joai-campaign-template-update`) |
 | `delete_campaign_template` | Delete a saved campaign template (`joai-campaign-template-delete`) |
 
 Related warps (often used from automations / form follow-ups):
 
 - `joai-campaign-send-contact` — send an existing campaign to one contact by email, optionally delayed (`2h`, `3d`, …)
 
-**Not exposed as dedicated MCP tools today:** update/edit, archive/unarchive, cancel send, list recipients, retry failed sends. Use the JoAi UI (or HTTP API) for those.
+**Campaign lifecycle via MCP:** create/update (including archive/restore flag), send/schedule, cancel (in-flight or scheduled flag), recipients, retry, stats, audience preview, and template management are available; destructive deletes still require explicit confirmation in the UI or API.
+
+Structured email drafts via MCP (draft-only, then review in the UI and send):
+
+```json
+{
+  "name": "Studio Notes",
+  "channel": "email",
+  "subject": "Three ideas for January",
+  "tags": ["newsletter"],
+  "draftBlocks": [
+    { "type": "heading", "text": "A fresh start", "variant": "display" },
+    { "type": "paragraph", "text": "Hello {{first_name}}, here are three ideas.", "variant": "lead" },
+    { "type": "product", "productSlug": "morning-coffee", "variant": "compact" },
+    { "type": "row", "variant": "featured", "items": [
+      { "type": "product", "productSlug": "morning-coffee" },
+      { "type": "coupon", "couponId": "coupon-hashid" }
+    ] }
+  ],
+  "templateParams": { "first_name": "contact.firstName" }
+}
+```
+
+`draftBlocks` requires `channel=email` and cannot be combined with `content`, `send`, or `scheduledAt`. Products must be active and public in the team's Shop; coupons must be active discount coupons with a checkout code. The API builds the editable `blocks` and HTML `content`, and returns `reviewUrl` pointing to the campaign editor. The user can open it, adjust copy, layout, products, audience, and then send. Placeholder mapping rules still apply, so include `templateParams` / `aiParams` for any `{{placeholders}}` in block text.
 
 Typical **push** flow via MCP (one Freigabe):
 
