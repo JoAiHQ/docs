@@ -87,6 +87,7 @@ Coupons can be **discount codes** or **gift vouchers**. In the coupon form choos
 - **Presentation:** the coupon cover image is shown on the store card, the voucher page and the voucher email when one is attached.
 - **Wallet:** the voucher email links to a voucher page with **Add to Apple Wallet** / **Add to Google Wallet** buttons; the code remains the source of truth.
 - **API:** list/issue codes with `GET|POST /v1/coupons/{coupon}/codes`; look up, redeem and void with `GET /v1/coupon-codes/{code}`, `POST /v1/coupon-codes/{code}/redeem` and `DELETE /v1/coupon-codes/{code}`.
+- **Code expiry:** issued codes inherit the coupon expiry by default (vouchers also support `voucherValidityDays` from issue). The issue call accepts an optional exact `expiresAt` (ISO 8601 timestamp with timezone) or `validForMinutes` (relative minutes from issue) — do not send both. Either way the resulting code expiry is capped by the parent coupon’s `expiresAt`, so set the coupon expiry accordingly.
 
 ### Orders and quotes
 
@@ -307,7 +308,7 @@ If those are missing, the UI shows a permission lock and APIs return 403.
 | `notify_order` (`joai-order-notify`) | Send branded order confirmation to the customer contact as the executing agent (same path as Shop **Notify contact**) |
 | `list_orders` / `delete_order` | List or delete orders (`list_orders` is paginated — use `page` / `perPage`, max 50, and read `meta.lastPage` for more); `list_orders` accepts `couponId` to show redemptions for a coupon |
 | `create_coupon` / `update_coupon` / `delete_coupon` / `list_coupons` | Coupons and gift vouchers (`list_coupons` includes `redemptionCount` for team members). Coupon create/update accept `type` (`discount`/`voucher`), `voucherValidityDays`, `price` (sale price in cents), `digital`, and a translatable `name`; for vouchers `amount` is the voucher value. |
-| `issue_coupon_codes` / `list_coupon_codes` / `lookup_coupon_code` / `redeem_coupon_code` / `void_coupon_code` | Voucher code lifecycle: issue one or more codes (optionally email them), list codes with balances/status, look up a code, redeem all or part of the balance, and void a code. |
+| `issue_coupon_codes` / `list_coupon_codes` / `lookup_coupon_code` / `redeem_coupon_code` / `void_coupon_code` | Coupon code lifecycle: issue one or more unique codes for a discount coupon or voucher (optionally email voucher codes), optionally set per-issue expiry with `expiresAt` (exact ISO timestamp) or `validForMinutes` (relative minutes, not both; capped by the parent coupon expiry), list codes with balances/status, look up a code, redeem all or part of the balance, and void a code. |
 | `create_fulfillment` / `update_fulfillment` / `list_fulfillments` | Fulfillment |
 | `list_returns` / `update_return` | Returns (merchant list and updates; also shown in Shop → Returns) |
 
