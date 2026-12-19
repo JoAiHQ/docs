@@ -27,11 +27,11 @@ Appointments is the booking native app: availability, capacity, requests, and a 
 2. Set timezone, weekly hours, capacity, buffers, min notice, max days ahead, slot interval
 3. Optional features: video/conference, service selection, payment at booking, require approval (plan-gated)
 4. **Booking agent** — which agent owns booking automations and is recorded on booked meetings; when unset, the team’s first agent is used
-5. Notification email for the team
+5. Notification email for the team; optional **cancellation notice** and **closing line** shown in customer appointment emails
 6. Master **online booking** switch (disables the public page without uninstalling)
 7. **Appearance** — choose the public booking page theme and preview it before saving
 
-The booking page and MCP tools continue to work with the booking agent; staff endpoints in the app require `staffId` (a team member hashid) for staff availability, booking, and time blocks.
+Customer appointment emails use the team logo and branding accent colour. They greet recipients by first name and include the date/time, service, location, the optional cancellation notice and the optional closing line (with a localized default used until customized). Cancelled appointments include a rebook link back to the team’s booking page. Reminder presets include 30 min, 1 h, 2 h, 6 h, 12 h, 24 h and 48 h, with custom reminder offsets. The booking page and MCP tools continue to work with the booking agent; staff endpoints in the app require `staffId` (a team member hashid) for staff availability, booking, and time blocks.
 
 Capacity can be limited **per booking** or **per person**. Booking themes change the public page’s surfaces, typography, spacing, and accent treatment without changing the flow; existing teams stay on the default theme until changed.
 
