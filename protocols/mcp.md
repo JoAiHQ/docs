@@ -23,6 +23,12 @@ Full machine contract: [SKILL.md](https://joai.ai/SKILL.md).
 1. **Agent MCP** — unified tool catalog for a team agent (this page)
 2. **Dynamic MCP per Warp** — Warps/ChatApps can expose MCP servers for publishing into ChatGPT etc. — see [ChatApps](/chatapps)
 
+## Skills over MCP
+
+Cortex MCP servers implement the official **Skills extension** (`io.modelcontextprotocol/skills`, SEP-2640): the server advertises it in `server/discover` under `capabilities.extensions`, lists skills with `skills/list` / `skills/get`, and serves each skill file as a resource under `skill://…` (for example `skill://studio-render/SKILL.md`, readable via standard `resources/read`). Clients that support the extension (Claude, Claude Code, VS Code Copilot, OpenCode, MCPJam, Inspector, etc.) can load the skill with digest verification; other clients can still read the same URI as an ordinary resource, and the agent-scoped server points to it from its `instructions`.
+
+The first bundled skill is **`studio-render`** — how to use Studio with team **Elements**, Skills, Media, `studio_send` → `studio_produce` → `studio_wait` → `studio_export`, QA and licensing checks, and the server-side render-provider model (Canvas/WebGL, FFmpeg, 3D via Baku today, future providers). Its references include `references/elements.md`, `references/studio-flow.md`, `references/render-providers.md` and `references/qa.md` under `skill://studio-render/`.
+
 ## Core tools
 
 Always useful (confirm with `tools/list`):

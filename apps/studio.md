@@ -59,13 +59,19 @@ Install **Studio** under **Team settings → Apps**. It then appears in the side
 Manage the team element library under Studio → **Elements**. Create, update, generate variations. From a variation with images, **Schedule to Social** opens the Social composer with that variation. The same element tools are also available when **Sites** is installed (CMS).
 
 - **Visual elements** (character, environment, style, product, brand) have a visual spec: optional text fields for appearance (`baseColor`, `material`, `texture`, `pattern`, `finish`, `condition`), setting (`setting`, `background`, `surface`, `weather`, `timeOfDay`, `season`), lighting (`lightingType`, `lightingColor`, `lightingDirection`), mood (`mood`, `atmosphere`, `colorPalette`), style (`style`, `rendering`, `colorGrade`), camera (`shotType`, `cameraAngle`, `lens`, `depthOfField`, `framing`) and `avoid`. Put details of the subject itself (age, clothing, shape) in the description.
-- **Generate a variation** creates an AI image in the background (aspect ratio `1:1`, `16:9`, `9:16`, `4:3` or `3:4`); each uses one image generation from your plan. Variation overrides change single spec fields for that variation only.
+- **Generate a variation** creates an AI image in the background (aspect ratio `1:1`, `16:9`, `9:16`, `4:5`, `4:3`, `3:4` or `21:9`); each uses one image generation from your plan. Variation overrides change single spec fields for that variation only.
+- **Preview surfaces**: element cards, pickers and variation grids render MIME-aware previews — images, **SVG** (contained, preserving transparency), videos with poster + hover playback, and audio with an inline waveform player. Media cards and artifact/share pages use the same surface.
 - **Regenerate definition with AI** fills the spec from the description or a reference image (uses 1 message).
 - **Template elements** render instantly from a layout definition — no AI, no image credits. See **[Studio templates](/apps/studio-templates)** for the definition format, branding, fonts, starters, testing and the post workflow.
+- **Deliverable pages**: shared artifacts and Studio export pages render the primary video with poster, contact sheet, credits, rights/licence notes and source files as separate downloads. Export metadata accepts `posterUrl`, `contactSheetUrl`, `credits`, `rights` and `sourceFiles`; shared artifact responses expose the same fields (`posterUrl`, `contactSheetUrl`, `credits`, `rights`, `sourceFiles`) instead of the internal artifact meta.
 
 ### Template projects
 
 Pin a project to a template variation with `template: { elementVariationId, mode, values }` (via MCP `create_project`). The project becomes an **image** project; producing it renders the still from the given values in `light` or `dark` mode and marks it composed, and exporting it creates an export you can schedule to Social. See [Studio templates](/apps/studio-templates#workflow-for-agents).
+
+## Studio skill over MCP
+
+Agent-scoped and app MCP servers expose the **`studio-render`** Agent Skill via the MCP Skills extension (`io.modelcontextprotocol/skills`): `skill://studio-render/SKILL.md` plus references for the studio flow, element selection, QA, and the server-side render-provider model (Canvas/WebGL, FFmpeg, 3D via Baku today, future providers). Read it with `skills/get` + `resources/read` (or `resources/read` directly in clients without the extension); the server `instructions` also point to it. The skill tells an agent to list team elements/skills/media first, pass the chosen `elementIds` and `selectedSkills` to `studio_send`, wait, verify, then export.
 
 ## For agents (MCP)
 
