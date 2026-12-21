@@ -73,6 +73,29 @@ Installed apps appear in the sidebar when they have a nav entry and unlock match
 - **Member** — use team resources and edit content
 - **Developer** — build with team agents, wallets, secrets, and sites
 
+Teams with a business category also get **category-specific role presets** for appointments. Roles are ordinary permission bundles on the existing team role system — there is no separate scoped ACL table.
+
+| Category | Suggested roles |
+| --- | --- |
+| Food & Drink | Host, Waiter, Finance, Viewer |
+| Health / Beauty & Wellness | Reception, Practitioner, Finance, Viewer |
+| Sports & Fitness / Education & Culture | Reception, Instructor, Finance, Viewer |
+| Trades & Services | Reception, Technician, Finance, Viewer |
+| Professional Services | Reception, Practitioner, Finance, Viewer |
+| Clubs & Organizations / Leisure & Tourism | Host, Reception, Finance, Viewer |
+| General / Retail | Reception, Finance, Viewer |
+
+Appointment permissions are team-wide in this version:
+
+- **Host / Reception / Technician** — view, manage bookings, check in, manage waitlist
+- **Waiter** — view, check in, manage waitlist (no settings or reports)
+- **Practitioner** — view and check in
+- **Instructor** — view, manage, check in, manage waitlist
+- **Finance** — view and reports
+- **Viewer** — read-only appointment access
+
+The invite and member-role selectors only offer roles valid for the team category; the API rejects roles from another category. Category presets are shown in the **Members** settings and returned as `roleCatalog` on the private team payload.
+
 ### Adding members
 
 1. **Team settings → Members**

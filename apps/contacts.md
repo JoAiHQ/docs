@@ -4,7 +4,7 @@ Contacts is the CRM native app: people and companies you work with, their proper
 
 ## Overview
 
-- Store **name, email, phone**, tags, avatars, and custom properties
+- Store **name, email, phone**, tags, avatars, guest preferences and custom properties
 - Log **activities**, view **timeline**, and browse **memories** / **orders** on a contact
 - Link contacts with **relations** — family, social, organization, business, and referrals
 - Message contacts (email / WhatsApp / SMS when integrations allow)
@@ -33,6 +33,10 @@ On **mobile**, you can import from the device address book when available (not a
 | **Loyalty** | Membership, points, enroll / add / redeem / adjust / history |
 | **Relations** | Links to other contacts — family, social, organization, business, referrals |
 | **Send message** | Reach out on an available channel |
+
+### Guest preferences
+
+Booking and hospitality teams can store guest preferences as reserved custom properties on the contact: `allergies`, `dietary`, `accessibility`, `seating`, and `preferred_language`. They are edited in the contact **Properties** tab, shown on appointment booking cards and in the edit-booking dialog, and every changed property is recorded in the contact activity log with before/after values. No separate preference table is used; other custom properties continue to work as before.
 
 ### Relationships between contacts
 

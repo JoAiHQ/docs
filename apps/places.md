@@ -14,7 +14,7 @@ Install **Places** under **Team settings → Apps**, then open **Places** in the
 - Publishes places to the public catalogue, hides them, or schedules them with `publishedAt`
 - Feeds maps, city portals, and agents from one API instead of per-app constants
 
-Places are **team-scoped, not policy-scoped**. There is no “primary place” on the appointment policy; a team can have as many places as it needs. Opening hours belong to the place; bookable availability belongs to [Appointments](/apps/appointments).
+Places are **team-scoped**. A team can have as many places as it needs, and [Appointments](/apps/appointments) policies, areas, resources, blocks, waitlist entries and meetings are **place-scoped**. Each team has a primary bookable Place (`primary` + `active` + `bookable`) used as the default when no `place` slug/ID is passed; public booking pages use `/book/{placeSlug}` with canonical metadata. Opening hours belong to the place; bookable availability belongs to [Appointments](/apps/appointments).
 
 A place is the **subject or location**, not the organisation. Phone and website are place-specific (a venue’s own contact details), so they are independent from the team’s contact details. Team-level fields such as logo, socials, billing, and plan stay on the team. Do not add an email field to places; contact email remains a team/contact concern.
 
@@ -36,6 +36,8 @@ A place is the **subject or location**, not the organisation. Phone and website 
 | **Opening hours** | JSON: provider `periods` or weekday ranges |
 | **Media** | `cover` (one), `gallery`, `audio`, `models` |
 | **Visibility** | `public` plus optional `publishedAt` |
+| **Booking** | `active` (branch operating), `bookable` (opts the place into resource booking), `primary` (default location), `canonicalBookingUrl` (public `/book/{placeSlug}` link), `mapsUrl` / `googleMapsUrl` / `appleMapsUrl` for location links, `currency` in place meta |
+| **External listings** | Optional place meta keys `googlePlaceId`, `googleBusinessProfileUrl`, `applePlaceId`, `appleBusinessConnectUrl` exposed on place responses for Reserve with Google / Apple Business Connect setup (accounts and partner approvals remain external) |
 
 ## Opening hours vs. appointment availability
 
@@ -51,6 +53,7 @@ Opening hours are display data and are not copied into the appointment policy. B
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | `GET` | `/v1/places` | Places (`team`, `city`, `tag`, `search`, `limit`, `page`); team members with view access also receive hidden and scheduled places |
+| `GET` | `/v1/discover/places` | Public discovery directory: published, active, bookable places of public teams (`city`, `category`, `cuisine`, `tag`, `search`, `limit`, `page`); no private contact or team data |
 | `GET` | `/v1/places/{slug}` | One place; add `team` when slugs collide. Hidden and scheduled places are returned to team members with view access |
 | `GET` | `/v1/places/providers` | Searchable import providers and labels (team-manage) |
 | `GET` | `/v1/places/search?team={team}&provider={provider}&query={query}` | Search an external provider for a place to import (team-manage) |
@@ -75,7 +78,7 @@ Media is passed on create and update, not through a separate endpoint:
 
 An empty array on update clears that collection. Media must belong to the same team.
 
-Place responses expose `primary`, `rating`, `reviewCount`, `reviews`, `reviewsSyncedAt`, `mapsUrl`, `cover`, `gallery`, `audio`, and `models`, plus the team summary. List and detail requests are permission-aware: team members with view access receive hidden and future-dated places; everyone else only sees published ones.
+Place responses expose `primary`, `active`, `bookable`, `canonicalBookingUrl`, `rating`, `reviewCount`, `reviews`, `reviewsSyncedAt`, `mapsUrl` / `googleMapsUrl` / `appleMapsUrl`, `cover`, `gallery`, `audio`, and `models`, plus the team summary. List and detail requests are permission-aware: team members with view access receive hidden and future-dated places; everyone else only sees published ones.
 
 Team responses expose `place` (the team's primary place among its many places, including its Google guide, rating/reviews and opening hours) and `guides` (team-level editorial guides). This is what business profiles and physical meeting pages read. Set or clear it with `PATCH /v1/teams/{team}` and `place: '<place id>'` or `place: null`; the place must belong to the team.
 
@@ -83,6 +86,7 @@ Team responses expose `place` (the team's primary place among its many places, i
 
 ```ts
 const places = await client.places.list({ team: 'hollabrunn-digital', city: 'Hollabrunn' })
+const discovered = await client.places.discover({ city: 'Hollabrunn', category: 'food-drink', cuisine: 'italian', search: 'Cafe' })
 const place = await client.places.get('koliskowarte', { team: 'hollabrunn-digital' })
 
 await client.places.create({
@@ -106,6 +110,12 @@ await client.places.import({ team: 'hollabrunn-digital', provider: 'google', sou
 
 List and detail requests use the same `list()` and `get()`; team members with view access receive hidden and scheduled places.
 
+## Discovery & external listings
+
+Public discovery only returns places that are **opted in** through existing visibility flags: the place must be `public`, published (`publishedAt` empty or past), `active` and `bookable`, and belong to a team with `public = true`. Toggle any of those flags to opt a place out. The response returns only public venue/card data (team slug/locale/city/category/cuisine/tags, place name/slug/address/coordinates/maps URL/rating/reviews/cover, canonical booking URL) — never place phone/website or private team data.
+
+Place responses expose external listing references in `meta`: `googlePlaceId`, `googleBusinessProfileUrl`, `applePlaceId`, `appleBusinessConnectUrl`. The public booking page JSON-LD includes those as `sameAs` alongside `ReserveAction` using the canonical place booking URL. These fields prepare listings; Google Reserve partner approval and Apple Business Connect setup still happen in the venue's external accounts. See [Discover & external listings](/apps/discover).
+
 ## For agents (MCP)
 
 Requires **Places** installed.
@@ -117,11 +127,11 @@ Requires **Places** installed.
 | `import_place` | Import a provider place by key and source id |
 | `list_places` | List team places; hidden included with team access |
 | `get_place` | Load one place by slug |
-| `create_place` | Create a place with coordinates, tags, and media IDs |
-| `update_place` | Update fields, publish/hide, or replace media |
+| `create_place` | Create a place with coordinates, tags, visibility, booking/location flags and media IDs |
+| `update_place` | Update fields, publish/hide, change `active`/`bookable`/`currency`, or replace media |
 | `delete_place` | Delete a place |
 
-Media hashids are uploaded first (`media_upload`) and then passed to `create_place` / `update_place`. Live schemas: `tools/list`. See [MCP](/protocols/mcp) and [SKILL.md](https://joai.ai/SKILL.md).
+Media hashids are uploaded first (`media_upload`) and then passed to `create_place` / `update_place`. Both tools accept `active`, `bookable` and `currency` (ISO 4217). Live schemas: `tools/list`. See [MCP](/protocols/mcp) and [SKILL.md](https://joai.ai/SKILL.md).
 
 ## Related
 

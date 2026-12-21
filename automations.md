@@ -11,7 +11,7 @@ They are **not**:
 
 ### Journeys
 
-- Enroll contacts from a **prop**, **segment**, **manual run**, **webhook** (inbound Hook), **birthday**, **funnel event**, or **campaign event** (contact opened or clicked a specific campaign)
+- Enroll contacts from a **prop**, **segment**, **manual run**, **webhook** (inbound Hook), **birthday**, **funnel event**, **campaign event** (contact opened or clicked a specific campaign), or an **appointment booking event** (completed, cancelled, no-show, waitlist promoted)
 - Steps: **wait**, **warp** (any action, including contact messages), **branch**, **halt**
 - One enrollment per automation + contact; marketing opt-out is checked at enroll
 - Graph cannot change while enrollments are active — disable or wait until idle to edit steps
@@ -39,7 +39,7 @@ Any **warp** step can save outputs for later steps with `config.outputs`, mappin
 ### Journeys
 
 1. Open **Automations** → **Journeys** → **New automation**
-2. Choose a **trigger** (prop, segment, manual, webhook, birthday, funnel event, or campaign event)
+2. Choose a **trigger** (prop, segment, manual, webhook, birthday, funnel event, campaign event, or booking event)
 3. Build the **timeline** — insert waits, messages, custom actions, and branches between steps (reorder with the arrows)
 4. For branches, pick **Then** / **Else** targets from the step list (or **End**) — no raw step numbers
 5. For contact messages, choose the channel and write the body (the contact-message action is used under the hood)
@@ -59,7 +59,7 @@ Webhook triggers need an **agent** (inbound delivery is `/agents/{uuid}/hooks`).
 
 | Piece | Behavior |
 | --- | --- |
-| **Trigger** | Contact prop (e.g. `onboarding-stage` = `done`), segment match, manual, **webhook**, birthday, funnel event, or **campaign event** (`triggerConfig.campaignId` (a campaign hashid, or `any` for any campaign) + `triggerConfig.event` `opened`|`clicked`) — **not** marketing tags. Campaign triggers enroll the contact once per campaign + event occurrence using an occurrence key — use `campaignId: "any"` to match every campaign; email and push opens/clicks emit `CampaignEngagementRecordedEvent`, which the automation listener consumes. Several webhook automations can share one `source`; each gets its own Hook and all matching Hooks run. |
+| **Trigger** | Contact prop (e.g. `onboarding-stage` = `done`), segment match, manual, **webhook**, birthday, funnel event, **campaign event** (`triggerConfig.campaignId` (a campaign hashid, or `any` for any campaign) + `triggerConfig.event` `opened`|`clicked`), or a booking event: `booking_completed`, `booking_cancelled`, `booking_no_show`, `booking_waitlist_promoted` (empty `triggerConfig`). Booking triggers enroll the guest contact once per booking/waitlist occurrence; use a **Wait** step for win-back timing such as “We miss you” after a completed visit. Marketing opt-out, consent and channel suppressions are respected at enroll and delivery. — **not** marketing tags. Campaign triggers enroll the contact once per campaign + event occurrence using an occurrence key — use `campaignId: "any"` to match every campaign; email and push opens/clicks emit `CampaignEngagementRecordedEvent`, which the automation listener consumes. Several webhook automations can share one `source`; each gets its own Hook and all matching Hooks run. |
 | **Enrollment** | Unique per automation + contact (+ occurrence key for campaign/birthday events); skips marketing opt-out at enroll. Missing address / pending consent / channel suppression are checked when a warp step resolves `integration` (and can re-enroll once fixed). |
 | **Action** | Step type `warp`: pick any action and map inputs from `contact.*` / `enrollment.*` (Hook-style mapper). Contact messages use `warpId` `joai-contact-message-send` with inputs `message`, `integration`, `recipientId`, `contactId` (and `subject` / `html` when needed). Optional `outputs` maps context keys to warp output keys; captured values are available as `{{key}}` in later steps. |
 | **Branch** | `branch` with `when[]` conditions (same operators as Hooks). In the UI, Then/Else jump to another step or **End**; the API stores 0-based `thenPosition` / `elsePosition` (including the terminal halt). |
@@ -113,6 +113,17 @@ Example create payload:
   ]
 }
 ```
+
+## Booking win-back recipes
+
+No segments or separate marketing engine are needed — use a booking trigger plus the normal wait and contact-message steps. In the creator, new automations show these as one-click **Win-back recipes** that prefill the trigger, wait time, subject and message draft; edit the copy and choose the sending agent before saving.
+
+- **We miss you:** `booking_completed` → Wait (e.g. 30–60 days) → contact message with a booking link
+- **Rebook after cancellation:** `booking_cancelled` → wait 1 day → contact message offering a new time
+- **No-show follow-up:** `booking_no_show` → wait 1 day → contact message with a rebook link and policy note
+- **Waitlist follow-up:** `booking_waitlist_promoted` → wait for offer expiry → contact message if still not booked
+
+Booking triggers require an appointment or resource booking with a linked guest contact. They fire when the host marks a booking completed/no-show, when a booking is cancelled, or when a waitlist offer is sent. A booking automation does not start a duplicate while the same automation already has an active enrollment for that contact, and booking triggers wait 24 hours after any other automation message was sent to the contact. Existing consent opt-out, channel suppression and agent approval/channel setup rules apply unchanged.
 
 ## Tips
 
