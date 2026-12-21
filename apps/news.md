@@ -57,6 +57,24 @@ Use `linkUrl` for the canonical job/apply page, `startsAt` for the posting date,
 | **published** | Live on configured public surfaces |
 | **archived** | Hidden from active feeds |
 
+### Visibility
+
+| Visibility | Meaning |
+| --- | --- |
+| **public** | Appears in public feeds and on the team page |
+| **unlisted** | Appears on the team page and via direct link, but not in public feeds |
+| **private** | Team members only; never public |
+
+## Preview links
+
+Updates have a shareable preview link, including drafts. Open **News → Updates** and use **Copy preview link** on the update you want reviewed. Private updates do not get a preview link.
+
+- The link opens the update in the JoAi documents app: `https://documents.joai.ai/<locale>/updates/<token>`
+- Drafts show a **Draft – not published yet** banner. Publishing removes the banner and keeps the same link.
+- Preview pages are always `noindex, nofollow` — they are share links, not search results.
+- Anyone with the link can read it. Only share unpublished content with the intended reviewers.
+- Team-scoped update responses include `previewToken` for signed-in team members (private updates excluded). Agents can read the same page with `client.updates.getShared(token)`.
+
 ## Public surfaces
 
 Published updates appear on `store.joai.ai` team pages (catalog / events areas) and other brand surfaces when those apps are installed. See [Public surfaces](/apps/public-surfaces) and [Shop](/apps/shop).
