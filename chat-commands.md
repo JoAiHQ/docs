@@ -49,7 +49,8 @@ Session media workbench — see [Desk](/desk).
 | Command | Purpose |
 | --- | --- |
 | `/secret-set` | Set a secret via the secrets flow |
-| `/secret-approve` / `/secret-decline` | Approve or decline secret prompts |
+
+When a warp needs a stored credential that is not authorized for its current version, the warp approval card shows it and approving the card also authorizes the credential for that warp version for 30 days.
 
 Over MCP (requires secret view/manage permissions): `secret_list`, `secret_status`, `secret_set`, `secret_clear`. Status and list never return secret values.
 

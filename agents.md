@@ -65,6 +65,8 @@ Proposed actions queue up in the **pending actions** banner. Open it to review t
 
 **Always Approve** opens a short trust sheet so you can scope the rule: the entire action, only when a specific field matches (for example a contact property key), or a custom set of pinned fields. Future runs that match the rule skip the approval card. Choosing entire trust replaces any scoped rules for that action; choosing a scoped rule while entire trust exists can replace it. Manage or revoke these rules under **Agent Settings → Identity → Trusted actions**. Social chat cards only offer Approve / Reject — use the app for scoped Always Approve.
 
+If an action needs a stored credential that is not yet authorized for that warp version, the approval card shows a red **Uses stored credentials** warning listing the credential keys. Approving the card both runs the action and authorizes that warp version to use those credentials for 30 days — even for read-only actions, in Auto Mode, or under an Always Approve rule. After 30 days, or when the warp definition changes, the next run asks again.
+
 Actions that only run in the desktop app (for example CLI commands like WhatsApp Personal) show a desktop-download hint instead of an approve button, with **Skip** to move on to the next one.
 
 ### Team access
