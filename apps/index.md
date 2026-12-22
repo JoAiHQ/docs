@@ -55,6 +55,7 @@ Native apps are **not** the same as:
 | **Shop** | Products, services, orders, coupons, payments, storefront, client proposals | [Shop](/apps/shop) · [Proposals](/apps/shop/proposals) |
 | **Contacts** | CRM, tags, timeline; segments via Campaigns | [Contacts](/apps/contacts) |
 | **Funnels** | Ordered contact-stage and product-event steps, conversion, drop-off, median time, automation triggers | [Funnels](/apps/funnels) |
+| **Ads** | Connect ad accounts, run concept experiments and optimize paid campaigns with policy guardrails | [Ads](/apps/ads) |
 | **Places** | Team-owned map places with opening hours and media | [Places](/apps/places) |
 | **Routes** | Ordered routes through team places with stops and media | [Routes](/apps/routes) |
 | **Loyalty** | Points, tiers, rewards, scanner, wallet passes | [Loyalty](/apps/loyalty) |

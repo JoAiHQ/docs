@@ -36,6 +36,7 @@ export default defineConfig({
           { text: 'Kiosk', link: '/kiosk' },
           { text: 'Contacts', link: '/apps/contacts' },
           { text: 'Funnels', link: '/apps/funnels' },
+          { text: 'Ads', link: '/apps/ads' },
           { text: 'Places', link: '/apps/places' },
           { text: 'Discover', link: '/apps/discover' },
           { text: 'Challenges', link: '/apps/challenges' },
