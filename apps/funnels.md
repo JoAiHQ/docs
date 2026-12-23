@@ -37,7 +37,7 @@ Steps have their own stable keys. Editing the steps creates a new immutable funn
 
 Clicking a step lists the contacts in that step (`GET /v1/funnels/{funnel}/steps/{step}/contacts`): contacts currently on that stage for a `contact_stage` step, or contacts with a run on that step for an event step.
 
-The **Contact pipeline** funnel (`source: contact_stages`, keyed `contact-pipeline`, or suffixed if that key is already used by a custom funnel) is derived live from the team's active contact stages. Its step counts and step contacts read the contacts currently on each stage, while step movement history and daily activity read contact stage changes in the selected window. Adding, renaming, reordering or archiving a stage updates its steps automatically. It cannot be edited or deleted from Funnels; it disappears when fewer than two active stages remain. Stage operations remain in [Contacts](/apps/contacts); the funnel reads them.
+The **Contact pipeline** funnel (`source: contact_stages`, keyed `contact-pipeline`, or suffixed if that key is already used by a custom funnel) is derived live from the team's active contact stages. Its step counts and step contacts read the contacts currently on each stage, while step movement history and daily activity read contact stage changes in the selected window. Conversion from the start is the share of contacts currently in the pipeline; conversion from the previous stage is empty when a live stage has more contacts than the one before it. Adding, renaming, reordering or archiving a stage updates its steps automatically. It cannot be edited or deleted from Funnels; it disappears when fewer than two active stages remain. Stage operations remain in [Contacts](/apps/contacts); the funnel reads them.
 
 ## Automations
 
