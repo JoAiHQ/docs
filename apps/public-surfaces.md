@@ -46,6 +46,8 @@ https://courses.joai.ai/en/my-shop/learn
 https://sites.joai.ai/my-shop/appointment
 ```
 
+**Bank transfer embed:** `/{locale}/{team}/embed` renders the SEPA bank-transfer QR widget (`amount` and optional `reference` query params). Requires complete EUR bank details on the team; full parameters, requirements and iframe example are in [Shop → Bank transfer embed](/apps/shop#bank-transfer-embed).
+
 ### Loyalty pass behavior
 
 Pass pages show points, tier, next reward, member QR, and **Add to Apple Wallet / Google Wallet** when generation succeeds — [Loyalty](/apps/loyalty).
