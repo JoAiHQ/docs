@@ -267,6 +267,7 @@ Embed a SEPA bank-transfer QR for a public team: `https://store.joai.ai/{locale}
 - No `amount` query: shows an amount input and generates/updates the SEPA QR live.
 - `amount` query (e.g. `25` or `25.50`, max 2 decimals): fixed-amount mode, QR only.
 - Optional `reference` query: encoded into the QR and shown in input mode (max 140 chars).
+- If the team has a logo, it is shown in color in the center of the QR code.
 
 It does not create an order or record a payment; the reference is for manual reconciliation.
 
