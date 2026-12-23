@@ -65,7 +65,7 @@ Contact stages are an ordered pipeline each team defines for itself — for exam
 
 - **Stages** (`/contacts/stages`): add, rename, reorder and archive stages. The stage list returns the current number of contacts per stage as `count` and the number of contacts without a stage as `unassigned` — that is the pipeline funnel as a snapshot.
 - **Stage on a contact**: pick a stage in the contact panel. Every change records the time, the acting agent or user, and an optional reason. The contact list payload includes each contact's `stage`.
-- **Pipeline funnel**: read the team's `crm-pipeline` funnel in the **Funnels** app. It converts the same stage order into ordered conversion, drop-off and median time. Stage operations stay here; funnel definitions and metrics live in [Funnels](/apps/funnels).
+- **Pipeline funnel**: the **Contact pipeline** funnel (`source: contact_stages`) in the **Funnels** app is derived live from the active stage order. It converts the stages into ordered conversion, drop-off and median time, and clicking a step lists the contacts on that stage. Stage operations stay here; funnel metrics and custom funnels live in [Funnels](/apps/funnels).
 
 Stages are data, not code: another team can run a completely different pipeline without any change to the app.
 
