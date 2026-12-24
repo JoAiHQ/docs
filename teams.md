@@ -53,7 +53,7 @@ A team stores one source per provider, side by side. **Google** is the business 
 
 - **Places → provider search** adds the Google place with its address, coordinates and opening hours.
 - Agents create or import the place with the place tools, then set it as the team's business place with `update_team` and `place: <place id>`; the write goes through the normal approval flow and keeps address, coordinates and opening hours from the place.
-- **General → Guides** stores a Falstaff guide: points, maximum, guide label and public URL.
+- **General → Guides** stores a Falstaff guide: points, maximum, guide label and public URL. Agents can set or clear it through `create_place` / `update_place` with the optional `guide` parameter, or `PUT /v1/teams/{team}/place-guides/falstaff`.
 - The Google place refreshes **weekly**; a weekly vLeap automation keeps the Falstaff guide current from the public Falstaff page.
 - Teams with appointment opening-hours sync enabled also refresh the Google place daily.
 - Admins can force a Google refresh with `php artisan team:sync-place <team-slug>`.

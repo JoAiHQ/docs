@@ -8,7 +8,7 @@ Install **Places** under **Team settings → Apps**, then open **Places** in the
 
 - Keeps a team-owned catalogue of places with stable slugs
 - Stores public opening hours, address, coordinates, timezone, category, and tags
-- Keeps ratings/reviews as guide entries: Google is a guide on its place, Falstaff is an editable team-level guide
+- Keeps ratings/reviews as guide entries: Google is a guide on its place, Falstaff is an editable team-level guide that can be set through place create/update
 - Keeps provider opening hours, address and maps URL on the place
 - Holds cover, gallery, audio-guide, and 3D-model media per place
 - Publishes places to the public catalogue, hides them, or schedules them with `publishedAt`
@@ -59,8 +59,8 @@ Opening hours are display data and are not copied into the appointment policy. B
 | `GET` | `/v1/places/search?team={team}&provider={provider}&query={query}` | Search an external provider for a place to import (team-manage) |
 | `POST` | `/v1/places/import` | Import a provider place by `provider` + `sourceId` (team-manage) |
 | `PUT` | `/v1/teams/{team}/place-guides/{provider}` | Set or clear an editorial guide rating (team-manage, no UI) |
-| `POST` | `/v1/places` | Create a place (team-manage) |
-| `PATCH` | `/v1/places/{id}` | Update fields, visibility, or media (team-manage) |
+| `POST` | `/v1/places` | Create a place, optionally with an editable editorial `guide` (team-manage) |
+| `PATCH` | `/v1/places/{id}` | Update fields, visibility, media, or editable `guide` (team-manage) |
 | `DELETE` | `/v1/places/{id}` | Delete a place and its media attachments (team-manage) |
 
 Providers are abstracted: the Places domain does not branch on `google`. Add a provider by implementing the provider contract and registering it; search, import and refresh then work for it.
@@ -77,6 +77,8 @@ Media is passed on create and update, not through a separate endpoint:
 ```
 
 An empty array on update clears that collection. Media must belong to the same team.
+
+`POST /v1/places` and `PATCH /v1/places/{id}` accept an optional `guide` object for editable editorial guides (provider `falstaff`): rating, optional maxRating, guide label, optional name, URL and breakdown map. `PATCH` with `guide: null` clears it. Provider-managed Google guides cannot be written; only the given editable provider is changed, and the team's Google rating stays untouched.
 
 Place responses expose `primary`, `active`, `bookable`, `canonicalBookingUrl`, `rating`, `reviewCount`, `reviews`, `reviewsSyncedAt`, `mapsUrl` / `googleMapsUrl` / `appleMapsUrl`, `cover`, `gallery`, `audio`, and `models`, plus the team summary. List and detail requests are permission-aware: team members with view access receive hidden and future-dated places; everyone else only sees published ones.
 
@@ -127,11 +129,11 @@ Requires **Places** installed.
 | `import_place` | Import a provider place by key and source id |
 | `list_places` | List team places; hidden included with team access |
 | `get_place` | Load one place by slug |
-| `create_place` | Create a place with coordinates, tags, visibility, booking/location flags and media IDs |
-| `update_place` | Update fields, publish/hide, change `active`/`bookable`/`currency`, or replace media |
+| `create_place` | Create a place with coordinates, tags, visibility, booking/location flags, media IDs and optional editable `guide` |
+| `update_place` | Update fields, publish/hide, change `active`/`bookable`/`currency`, replace media, or set/clear the editable `guide` |
 | `delete_place` | Delete a place |
 
-Media hashids are uploaded first (`media_upload`) and then passed to `create_place` / `update_place`. Both tools accept `active`, `bookable` and `currency` (ISO 4217). Live schemas: `tools/list`. See [MCP](/protocols/mcp) and [SKILL.md](https://joai.ai/SKILL.md).
+Media hashids are uploaded first (`media_upload`) and then passed to `create_place` / `update_place`. Both tools accept `active`, `bookable`, `currency` (ISO 4217) and an optional `guide` object (`provider: falstaff`, rating, guide label, optional maxRating/name/url/breakdown); `update_place` with `guide: null` clears it. Live schemas: `tools/list`. See [MCP](/protocols/mcp) and [SKILL.md](https://joai.ai/SKILL.md).
 
 ## Related
 
