@@ -134,6 +134,14 @@ export default defineConfig({
         ],
       },
       {
+        text: 'SDKs',
+        items: [
+          { text: 'Overview', link: '/sdks/' },
+          { text: 'TypeScript', link: '/sdks/typescript' },
+          { text: 'Rust', link: '/sdks/rust' },
+        ],
+      },
+      {
         text: 'Protocols',
         items: [
           { text: 'MCP', link: '/protocols/mcp' },

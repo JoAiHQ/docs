@@ -15,6 +15,7 @@ Open it from the App installer (“developer apps”) or navigate to `/developer
 
 - [API Tokens](/integrations/api-tokens)
 - [API](/api)
+- [SDKs](/sdks/)
 - [Contracts](/apps/contracts)
 - [ChatApps](/chatapps)
 - [Agents](/agents)

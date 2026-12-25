@@ -1,0 +1,148 @@
+# Rust SDK
+
+Official Rust SDK for the [JoAi API](https://api.joai.ai/docs): [`joai-sdk`](https://github.com/JoAiHQ/sdks/tree/dev/rust).
+
+- Async client built on `tokio` and `reqwest` (Rustls, no OpenSSL requirement)
+- Mirrors the TypeScript SDK resource/method surface (87 resources, 844 methods, 100% parity)
+- Typed models for auth, teams and staff; JSON values for the full generated API surface
+- `download_asset` helper for absolute asset URLs with size/timeout limits
+
+## Install
+
+```sh
+cargo add joai-sdk serde_json tokio --features tokio/macros,tokio/rt-multi-thread
+```
+
+The client is async and uses `reqwest` with Rustls.
+
+## Quick start
+
+```rust
+use joai_sdk::{JoAiClient, JoAiClientConfig};
+
+#[tokio::main]
+async fn main() -> joai_sdk::Result<()> {
+    let client = JoAiClient::new(JoAiClientConfig {
+        api_token: Some(std::env::var("JOAI_API_TOKEN").unwrap()),
+        team: Some("my-team".into()),
+        locale: Some("en".into()),
+        ..Default::default()
+    })?;
+
+    let teams = client.teams().list().await?;
+    println!("{teams}");
+
+    let today = client.staff().me_today(None).await?;
+    println!("{today}");
+
+    Ok(())
+}
+```
+
+## Configuration
+
+```rust
+use joai_sdk::client::Env;
+use joai_sdk::{JoAiClient, JoAiClientConfig};
+
+let client = JoAiClient::new(JoAiClientConfig {
+    api_token: Some("…".into()),
+    team: Some("my-team".into()),
+    env: Some(Env::Devnet), // Mainnet (default), Testnet, Devnet
+    locale: Some("de".into()),
+    agent_auth_key: Some("…".into()),
+    base_url_override: None,
+})?;
+```
+
+| Field | Behavior |
+| --- | --- |
+| `api_token` | Sent as `Authorization: Bearer …` |
+| `team` | Sent as `X-Team` |
+| `env` | Selects `api.joai.ai`, `testnet-api.joai.ai` or `devnet-api.joai.ai` |
+| `locale` | Sent as `Accept-Language` |
+| `agent_auth_key` | Sent as `X-Agent-Auth-Key` |
+| `base_url_override` | Overrides the environment base URL (local/custom deployments) |
+
+Helper methods on `JoAiClient`:
+
+```rust
+let other_team = client.with_team(Some("other-team".into()));
+let with_other_token = client.with_token(Some("token".into()));
+client.clear_cache();
+```
+
+## Examples
+
+### Staff self-service
+
+```rust
+use serde_json::json;
+
+let entry = client
+    .staff()
+    .me_clock(json!({
+        "type": "clock_in",
+        "clientUuid": "local-idempotency-key"
+    }))
+    .await?;
+println!("{}", entry.occurred_at);
+
+let absences = client.staff().me_absences(Some(2026)).await?;
+println!("{absences:?}");
+```
+
+### Resource access
+
+Resources are available as accessors on `JoAiClient` and map to the TypeScript SDK names/endpoints:
+
+```rust
+let agents = client.agents().list(None).await?;
+let courses = client.courses().list(None).await?;
+let devices = client.mobile().list_devices().await?;
+```
+
+Generated resource methods live in `src/resources/api.rs`; multipart, binary and local helpers (such as media attach/upload, voice transcription and analytics snippets) live in `src/resources/extras.rs`. Typed auth, team and staff helpers live in their own resource modules.
+
+### Error handling
+
+Methods return `joai_sdk::Result<T>`:
+
+```rust
+match client.staff().me_today(None).await {
+    Ok(today) => println!("{today}"),
+    Err(joai_sdk::Error::Api { status, message, body }) => {
+        eprintln!("JoAi API error {status}: {message} ({body})");
+    }
+    Err(err) => return Err(err),
+}
+```
+
+### Assets
+
+```rust
+let bytes = client.download_asset("https://cdn.example/logo.png", 2 * 1024 * 1024).await?;
+```
+
+`download_asset` applies a timeout and byte limit and never sends the JoAi bearer token to third-party hosts.
+
+## Development and parity
+
+```sh
+cargo test --manifest-path rust/Cargo.toml
+cargo clippy --manifest-path rust/Cargo.toml --all-targets -- -D warnings
+npm run parity:check
+```
+
+`tests/conformance.rs` verifies every generated method's HTTP method, path and body shape against the TypeScript SDK contract.
+
+## Related
+
+- [TypeScript SDK](/sdks/typescript)
+- [SDK overview](/sdks/)
+- [API reference](https://api.joai.ai/docs)
+- [API Tokens](/integrations/api-tokens)
+
+## Source and license
+
+[github.com/JoAiHQ/sdks](https://github.com/JoAiHQ/sdks) · MIT
