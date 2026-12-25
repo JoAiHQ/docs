@@ -46,6 +46,7 @@ export default defineConfig({
           { text: 'Campaigns', link: '/campaigns' },
           { text: 'Automations', link: '/automations' },
           { text: 'Forms', link: '/apps/forms' },
+          { text: 'Staff', link: '/apps/staff' },
           { text: 'Appointments', link: '/apps/appointments' },
           { text: 'Reviews', link: '/apps/reviews' },
           { text: 'Smart Links', link: '/apps/smart-links' },
