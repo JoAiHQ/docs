@@ -2,126 +2,99 @@
 
 Download JoAi for iPhone and Android. This page is the **App Store / Play Store** listing copy.
 
-Looking for **team modules** (Shop, Contacts, Forms)? See [Native apps](/apps/).
+Looking for **team modules** (Shop, Contacts, Appointments, Accounting)? See [Native apps](/apps/).
 
-## JoAi - Next-Gen AI Agents
+## JoAi – AI Business Operating System
 
 **App Name:** JoAi
-**Tagline:** Next-generation AI Agents
-**Subtitle:** AI Agents for Web3 and beyond
+**Tagline:** AI that runs your business
+**Subtitle:** AI agents, bookings, shop & CRM
 
 ## Promotional Text
 
-AI agents that work for you. With all the core AI capabilities you expect, plus the ability to interact with Web3 blockchains and apps you use every day - all in one place.
+AI agents that run your business – not just chat. Manage customers, bookings, orders, CRM, campaigns, and approvals from one workspace, with modular apps you turn on as you grow.
 
 ## Description
 
-Most users don't want five different AI apps. They want AI agents that can actually execute actions. JoAi agents don't just answer questions - they perform tasks, execute workflows, interact with services, and get things done.
+Most businesses juggle ten disconnected tools and still spend hours on repetitive admin. JoAi brings your business operations and AI agents into one operating system – so your agents talk to customers, take bookings, manage orders, follow up, and execute workflows with your approval.
 
-UNLIMITED SKILLS - NO CODING NEEDED
+ONE SYSTEM, MODULAR BY DESIGN
 
-The AI Agent with the Most Skills
-Create unlimited custom skills using warps - no coding required. Build any skill you can imagine: automate workflows, connect services, process data, and more. JoAi agents can have more skills than any other AI assistant because you create them yourself.
+Install only the native apps your team needs and add more anytime without migrating data:
+- **Shop & Orders** – Products, services, online checkout, gift vouchers, quotes, client proposals, invoices, and fulfillment
+- **Appointments & Resources** – Online booking, staff calendars, spatial resource maps, deposits, waitlists, and automated reminders
+- **Contacts & Funnels** – Built-in CRM, pipeline stages, tags, timelines, and conversion tracking
+- **Campaigns & Automations** – Email, WhatsApp, SMS, and push journeys triggered by bookings, stages, or customer events
+- **Loyalty & Reviews** – Digital stamp cards with Apple & Google Wallet passes, plus automated review requests
+- **Studio & Social Media** – On-brand templates, AI images, slideshows, and scheduled posts across Instagram, Facebook, X, and LinkedIn
+- **Ads** – Connect Meta, Google, TikTok, and LinkedIn ad accounts with first-party order and booking conversion tracking
+- **Courses & Sites** – Sell and deliver video courses and manage branded websites from the same workspace
+- **Accounting** – Double-entry journal, automatic order revenue bookings, bank statement import, fixed assets, and VAT summaries
 
-NEXT-GENERATION FEATURES
+AI AGENTS THAT ACT – WITH YOUR APPROVAL
 
-Super Smart AI Agents
-JoAi agents understand natural language and work 24/7. Available in Cloud Mode so your assistant is always ready, even when the app is closed.
+- **24/7 Cloud Agents** – Answer customer inquiries, qualify leads, prepare drafts, and keep your CRM and board moving
+- **Approval Controls** – Sensitive actions wait in your pending queue until you approve, scope an Always Approve rule, or decline
+- **Unlimited Extensibility** – Add custom skills and workflows with Warps or connect external AI clients (ChatGPT, Claude, Cursor, OpenCode) over MCP
+- **Voice, Documents & Memory** – Voice conversations, PDF and image analysis, web search, and persistent team knowledge
 
-Blockchain Support
-Built-in Web3 digital wallets for Sui, Solana, Ethereum, Base, MultiversX, and EVM chains. Your AI assistant can interact with blockchain networks - no separate wallet apps needed.
+BUILT FOR TEAMS & EVERYDAY OPERATIONS
 
-Document Intelligence
-Upload PDFs and documents for instant summaries, Q&A, and insights. Perfect for students, researchers, legal professionals, and anyone who works with documents.
+- **Restaurants, Cafés & Hospitality** – Table booking, deposits, waitlists, kiosk ordering, loyalty passes, and review requests
+- **Salons, Studios & Service Businesses** – Online booking, client reminders, birthday vouchers, CRM, and follow-up automations
+- **Local Shops & Producers** – Fast storefront, pickup/shipping fulfillment, batch/MHD tracking, invoices, and accounting
+- **Agencies & Solo Operators** – Client proposals, multi-team management, Studio content production, paid ads, and automated reporting
 
-Smart Reminders
-Set reminders with push notifications so you never miss important tasks or deadlines. Your AI assistant keeps you organized.
+COMPANION APPS BY ROLE
 
-Voice Conversations
-Have natural voice conversations with your AI assistant. Talk naturally and get instant responses.
+- **JoAi** – Owner and manager workspace for agents, approvals, revenue, CRM, and operations
+- **JoAi Staff** – Frontline employee app for shifts, time clock, breaks, absences, and timesheets
+- **JoAi Scan** – Fast counter and warehouse scanner for barcodes, stock updates, loyalty stamps, vouchers, and QR check-ins
 
-Web Search
-Get real-time information with integrated web search. Your assistant can find the latest information on any topic.
+OPTIONAL WEB3 & DEVELOPER CAPABILITIES
 
-Image Understanding
-Analyze and describe images with AI vision. Upload photos and get detailed descriptions and insights.
+Need on-chain workflows? Enable Wallets and Contracts per team for multi-chain digital wallets (Ethereum, Base, Solana, Sui, MultiversX, and EVM chains), smart contracts, and ChatApps across MCP-enabled AI platforms.
 
-Works Everywhere
-Integrate with Slack, Telegram, email, WhatsApp, n8n, and more. Your agents can act within your favorite apps and services.
-
-PERFECT FOR
-
-- Students - Research copilot for papers, document summaries, and study assistance
-- Professionals - Sales/CRM copilot, document analysis, and workflow automation
-- Investors & Traders - Market research, analysis, and trading copilot with blockchain support
-- Teachers - Lesson-planning assistant and educational content creation
-- Legal & Medical - Document summary tools for contracts, medical records, and research
-- Anyone - Who wants one AI assistant instead of juggling multiple apps
-
-KEY FEATURES
-
-- Next-generation AI agents that work 24/7
-- Unlimited custom skills - create any skill you need with warps (no coding)
-- Web3 digital wallets for Sui, Solana, Ethereum, Base, MultiversX, EVM chains
-- All core AI capabilities: web search, PDF analysis, image understanding, voice, reminders
-- Integrations with Slack, Telegram, email, WhatsApp, n8n, and more
-- Swarms and teams for collaboration
-- Pre-configured blueprints to get started instantly
-
-BUILD AND PUBLISH CHATAPPS
-
-ChatApps: Native Web3 AI Apps
-Create and publish web3-native AI applications to the ChatGPT App Store and other platforms. ChatApps turn conversations into on-chain and off-chain execution across all supported blockchain networks (Sui, Solana, Ethereum, Base, MultiversX, NIR, and EVM chains), powered by open-source Warps and JoAi infrastructure.
-
-- Build ChatGPT Apps with blockchain capabilities
-- Works with ChatGPT, Claude, Cursor, and other MCP-enabled interfaces
-- Fast, low-code AI app creation using Warps
-- Dynamic MCP endpoints for instant connections
-- Cloud Wallet integration with secure TEE signatures
-- Publishing tooling for app store distribution
-
-Because of the ease of use and speed in creating Warps, ChatApps may be the fastest and most scalable way to create web3-native ChatGPT Apps today. See the [ChatApps documentation](/chatapps) for more details.
-
-GET STARTED IN SECONDS
+GET STARTED IN MINUTES
 
 1. Download JoAi
-2. Create your first agent or choose from a blueprint
-3. Start chatting - your agent is ready to execute actions
-
-Your AI assistant works 24/7 in Cloud Mode, so it's always available when you need it.
-
-Download JoAi today and get AI agents that actually do things.
+2. Create your team and agent (or start from a Blueprint)
+3. Turn on the native apps your business needs
+4. Review and approve agent actions right from your phone
 
 Terms of Use: https://legal.vleap.at/general/legal-notice.html
 Privacy Policy: https://legal.vleap.at/policies/privacy.html
 
 ## Download JoAi
 
-Get JoAi on your device and make it your default AI assistant:
+Get JoAi on Android today. The iOS App Store listing is not public yet — the badge returns here as soon as it is live.
 
 <div style="display: flex; gap: 1rem; margin: 2rem 0;">
-  <a href="https://apps.apple.com/app/joai" target="_blank" rel="noopener noreferrer" style="display: inline-block;">
-    <img src="https://tools.applemediaservices.com/api/badges/download-on-the-app-store/black/en-us?size=250x83&releaseDate=1704067200" alt="Download on the App Store" style="height: 60px;">
-  </a>
-  <a href="https://play.google.com/store/apps/details?id=com.joai.app" target="_blank" rel="noopener noreferrer" style="display: inline-block;">
+  <a href="https://play.google.com/store/apps/details?id=ai.joai.app" target="_blank" rel="noopener noreferrer" style="display: inline-block;">
     <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" style="height: 60px;">
   </a>
 </div>
 
-**App Store Links:**
+**Store Links:**
 
-- [Download on the App Store](https://apps.apple.com/app/joai) (iOS)
-- [Get it on Google Play](https://play.google.com/store/apps/details?id=com.joai.app) (Android)
+- [Get it on Google Play](https://play.google.com/store/apps/details?id=ai.joai.app) (Android)
+- iOS — App Store listing not public yet
+
+## Companion Apps
+
+- [JoAi Staff](/apps/staff) – Employee shifts, time clock, absences, and timesheets
+- [JoAi Scan](/apps/scan) – Barcodes, stock, loyalty stamps, vouchers, and QR check-ins
 
 ## Getting Started
 
-1. Download JoAi from the App Store or Google Play
+1. Download JoAi from Google Play (iOS once the App Store listing is live)
 2. Sign up or sign in to your account
-3. Create your first agent or choose from a blueprint
-4. Start chatting - your agents are ready to execute actions and get things done
+3. Create your team and agent or choose a Blueprint
+4. Install the native apps your business needs and let your agent get to work
 
-JoAi is available in **Cloud Mode** (always available, recommended) so your assistant works 24/7, even when the app is closed.
+## Related
 
----
-
-**Questions?** Check out our [Getting Started Guide](/introduction/getting-started) or [Need Help?](/help) page.
+- [Getting Started Guide](/introduction/getting-started)
+- [Native apps](/apps/)
+- [MCP integration](/integrations/mcp)
+- [Need Help?](/help)

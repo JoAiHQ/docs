@@ -24,18 +24,55 @@ JoAi approvals still protect sensitive writes. The header **Log in** link is onl
 - **Voice** – voice conversations, cloned voice notes, and desktop [dictation](/apps/voice-dictation)
 - **Optional Web3** – multi-chain wallets and smart contracts on Ethereum, Base, Solana, Sui, MultiversX, and EVM chains
 
+## How the pieces fit
+
+One flow, five layers:
+
+```
+you (app chat · MCP client · WhatsApp · email)
+      │
+   Agent ──────────── instructions: Skills · Knowledge · Blueprints
+      │
+   Actions ────────── Warps · Shortcuts · Tasks · Automations
+      │
+Native apps ───────── Shop · Contacts · Campaigns · Accounting · Studio · …
+      │
+ Approvals ───────── sensitive writes wait for you (or a trusted rule)
+      │
+Public surfaces ───── storefronts · booking pages · forms · sites · passes
+```
+
+- An **agent** is the actor; it never owns data on its own — it acts inside a **team**.
+- **Native apps** are the team's data and UI. Installing an app also unlocks its MCP tools.
+- **Warps** are the executable steps (contract call, HTTP request, prompt, chain). **Skills** teach the agent how to behave; they do not add actions.
+- **Approvals** gate sensitive writes unless Auto Mode or a scoped Always Approve rule is in place. Integrations (Slack, WhatsApp, email, …) are channels into the same rooms the agent already uses.
+
 ## Key concepts
 
 | Concept | Meaning |
 | --- | --- |
-| **Agents** | Your assistants — [Agents](/agents) |
-| **Native apps** | Team modules + MCP tools — [Native apps](/apps/) |
-| **Skills** | Markdown skill files — [Skills](/skills) |
-| **Warps** | Executable workflows — [Warps](/warps/general) |
-| **Teams** | Shared workspace + billing — [Teams](/teams) |
-| **Knowledge** | Memories, docs, ingestions — [Knowledge](/knowledge) |
-| **Blueprints** | Agent templates — [Blueprints](/blueprints) |
-| **Wallets** | Chain wallets — [Wallets](/wallets) |
+| **Teams** | Shared workspace, people, apps, and billing — [Teams](/teams) |
+| **Agents** | The assistants that act inside a team — [Agents](/agents) |
+| **Native apps** | Installed team modules (data + UI + MCP tools) — [Native apps](/apps/) |
+| **Integrations** | Channels & providers (Slack, WhatsApp, email, calendars, …) — [Integrations](/integrations/) |
+| **Warps** | Executable workflows and actions — [Warps](/warps/general) |
+| **Skills** | Markdown instructions that shape behaviour and tool choice — [Skills](/skills) |
+| **Blueprints** | Ready-made agent templates — [Blueprints](/blueprints) |
+| **Knowledge** | Memories, documents, and ingestions the agent can read — [Knowledge](/knowledge) |
+| **Approvals** | Human gate for sensitive writes, with scoped trust rules — [Agents](/agents#auto-mode) |
+| **Artifacts** | Client deliverables tracked and sent to contacts — [Artifacts](/artifacts) |
+| **Wallets** | Optional multi-chain wallets for agents and teams — [Wallets](/wallets) |
+
+## Choose your path
+
+| You want to… | Start here |
+| --- | --- |
+| Run a team in the app | [Onboarding](#onboarding-in-the-joai-app) → install apps under **Team settings → Apps** |
+| Drive JoAi from ChatGPT, Claude, Cursor, OpenCode… | [Connect MCP](/integrations/mcp) or copy the prompt above |
+| Call JoAi from code | [API](/api) · [TypeScript SDK](/sdks/typescript) · [Rust SDK](/sdks/rust) |
+| Build an action or publish a ChatGPT app | [Warps quickstart](/warps/quickstart) → [ChatApps](/chatapps) |
+| Let another agent integrate with JoAi | [SKILL.md](https://joai.ai/SKILL.md) · [OpenAPI](https://joai.ai/openapi.json) · [MCP protocol](/protocols/mcp) |
+| Add on-chain execution | [Wallets](/wallets) · [x402](/protocols/x402) · [ChatApps](/chatapps) |
 
 ## Onboarding in the JoAi app
 

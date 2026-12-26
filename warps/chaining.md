@@ -73,13 +73,13 @@ You can create branching logic by defining multiple actions with `next` and usin
     {
       "type": "link",
       "label": "Go to Success",
-      "url": "https://usewarp.to/success",
+      "url": "https://example.com/success",
       "when": "{{STATUS}} === 'success'"
     },
     {
       "type": "link",
       "label": "Go to Retry",
-      "url": "https://usewarp.to/retry",
+      "url": "https://example.com/retry",
       "when": "{{STATUS}} === 'failed'"
     }
   ]

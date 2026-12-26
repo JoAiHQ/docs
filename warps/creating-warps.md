@@ -107,9 +107,12 @@ Create Warps as JSON objects:
 }
 ```
 
-## Visual Editor
+## Creating without code
 
-Use the UseWarp visual editor at [usewarp.to/create](https://usewarp.to/create) to create Warps without code.
+You don’t have to write JSON by hand:
+
+- **Ask an agent** — with `create_private_warp` over MCP, describe the action and the agent drafts and stores a team-private warp. See [MCP tools](/protocols/mcp#agent-tooling-examples).
+- **Start from an existing warp** — copy a definition from the [JoAiHQ/warps catalog](https://github.com/JoAiHQ/warps), change its inputs and action, then validate it below.
 
 ## Validation
 
@@ -142,7 +145,7 @@ const { hash } = await client.publish(warp)
 await client.registerAlias(hash, 'my-warp-alias')
 ```
 
-Your Warp is now available at `usewarp.to/my-warp-alias`.
+Any Warp-aware client can then resolve the alias — for example `https://yourapp.com?warp=alias:my-warp-alias` — or open it from the JoAi app.
 
 ---
 

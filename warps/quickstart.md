@@ -159,13 +159,13 @@ import { WarpLinkDetecter } from '@joai/warps'
 const detecter = new WarpLinkDetecter(config, client.chains)
 
 // Detect from URL or ID
-const result = await detecter.detect('https://usewarp.to/my-warp')
+const result = await detecter.detect('https://yourapp.com/my-warp')
 if (result.warp) {
   console.log('Found warp:', result.warp.name)
 }
 
 // Detect from HTML content
-const htmlResult = await detecter.detectFromHtml('<p>Check out usewarp.to/stake-egld</p>')
+const htmlResult = await detecter.detectFromHtml('<p>Check out yourapp.com/stake-egld</p>')
 ```
 
 ## Execution Handlers

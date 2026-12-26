@@ -12,7 +12,7 @@ Billing covers team subscriptions, usage limits, Extra Usage, invoices, and MCP 
 
 ## In the app
 
-### Usage & Billing
+### Usage & Billing (`/teams/settings/usage`)
 
 1. Open **Settings → Usage & Billing**
 2. Review plan status and feature usage meters
@@ -21,19 +21,18 @@ Billing covers team subscriptions, usage limits, Extra Usage, invoices, and MCP 
 
 ### Plans page
 
-Browse tiers and compare limits on the public **Plans** surface, then subscribe for the active team.
+Browse tiers and compare current limits on the public **Plans** page (`/plans`), then subscribe for the active team. Numbers on that page and in Usage & Billing are the source of truth; this guide does not repeat them because they change with pricing.
 
-### What plans typically gate
+### What plans gate
 
-Examples (exact limits depend on plan):
+The categories that depend on your plan:
 
-- Alerts volume
-- Smart Links quota
-- Multi-wallet
-- Custom domains (Sites)
-- Premium cloud wallet providers
-- Cards / widgets
-- Higher MCP credit allowances
+- Messages, alerts, smart links, and wallets
+- Multi-wallet and premium cloud wallet providers
+- Custom domains on Sites
+- Cards and widgets
+- Shop, Studio, and similar feature gates
+- Monthly MCP credit allowances
 
 Locked features show an upgrade nudge instead of the action.
 
