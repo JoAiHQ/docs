@@ -1,13 +1,13 @@
 # Getting Started
 
-AI agents that actually do things — chat, tools, native business apps, and Web3 — in one place.
+AI that runs your business – agents, modular native apps, approvals, and integrations in one operating system.
 
 ## Fastest start: copy a prompt
 
 You don’t need to create an account in the JoAi UI first.
 
 1. On [joai.ai](https://joai.ai) (or any feature page), click **Copy prompt**
-2. Paste it into ChatGPT, Claude, Cursor, or another MCP-capable agent app
+2. Paste it into ChatGPT, Claude, Cursor, VS Code / Copilot, OpenCode, or another MCP-capable agent app
 3. Your agent follows the prompt, connects to JoAi MCP, and opens OAuth
 4. Sign in. If you don’t have an agent yet, create and **name** one there
 5. Pick your team and agent — then you’re connected
@@ -16,13 +16,13 @@ JoAi approvals still protect sensitive writes. The header **Log in** link is onl
 
 ## What is JoAi?
 
-- **Ask & research** — web search, knowledge, memories
-- **Documents & media** — PDFs, images, [Desk](/desk), [Studio](/studio)
-- **Voice** — chat voice + desktop [dictation](/apps/voice-dictation)
-- **Automate** — warps, tasks, shortcuts, hooks (Agent settings → Automations)
-- **Run the business** — install [native apps](/apps/) (Shop, Contacts, Campaigns, Automations, Forms, …)
-- **Chains** — wallets on Sui, Solana, Ethereum, Base, MultiversX, and more
-- **Connect** — Slack, Telegram, email, WhatsApp, GitHub, … — [Integrations](/integrations/)
+- **Run the business** – install [native apps](/apps/) per team (Shop, Appointments, Contacts, Accounting, Loyalty, Courses, Studio, Ads, Staff, Scan, …)
+- **Approve & automate** – warps, tasks, shortcuts, contact journeys, and approval-gated actions
+- **Connect everywhere** – MCP (ChatGPT, Claude, Cursor, OpenCode), WhatsApp, email, Instagram, Slack, Telegram, GitHub, and webhooks – [Integrations](/integrations/)
+- **Create & market** – [Studio](/apps/studio), [Social Media](/apps/social), [Campaigns](/campaigns), [Sites](/sites), and [Ads](/apps/ads)
+- **Ask & research** – web search, knowledge base, memories, PDFs, and images
+- **Voice** – voice conversations, cloned voice notes, and desktop [dictation](/apps/voice-dictation)
+- **Optional Web3** – multi-chain wallets and smart contracts on Ethereum, Base, Solana, Sui, MultiversX, and EVM chains
 
 ## Key concepts
 
@@ -51,7 +51,7 @@ If you open JoAi directly (header **Log in**), typical first-run flow:
 
 After onboarding, open **Team settings → Apps** anytime to add Shop, Contacts, Forms, and more.
 
-Prefer starting from ChatGPT / Claude / Cursor? Use the [copy-prompt MCP flow](/integrations/mcp) above instead.
+Prefer starting from ChatGPT / Claude / Cursor / VS Code / OpenCode? Use the [copy-prompt MCP flow](/integrations/mcp) above instead.
 
 ## Next steps
 

@@ -1,6 +1,6 @@
 # MCP
 
-MCP (Model Context Protocol) connects JoAi agents to Cursor, Claude, ChatGPT, and other MCP clients. Tools are gated by installed [native apps](/apps/) plus core agent tooling.
+MCP (Model Context Protocol) connects JoAi agents to ChatGPT, Claude, Cursor, Grok, VS Code / Copilot, OpenCode, Windsurf / Devin Desktop, Zed, Cline, JetBrains / Junie, Google Antigravity / Gemini, Perplexity, Mistral Vibe, Meta Muse, Raycast, and other MCP clients. Codex is legacy. Tools are gated by installed [native apps](/apps/) plus core agent tooling.
 
 New users can start without opening the JoAi UI first: copy the marketing setup prompt from [joai.ai](https://joai.ai), paste it into an MCP client, complete OAuth, and create/name an agent there if needed. See [MCP connect](/integrations/mcp) and [Getting started](/introduction/getting-started).
 
