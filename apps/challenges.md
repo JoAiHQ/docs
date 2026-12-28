@@ -34,7 +34,7 @@ A self-reported submission is recorded as `self_report`; it is never presented a
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/v1/challenges` | List team challenges (`team`, `status`, `search`, `limit`, `page`); managers also see drafts |
+| `GET` | `/v1/challenges` | List team challenges (`team`, `status`, `search`, `limit`, `page`); managers see drafts, team members receive only published participant-safe challenges |
 | `POST` | `/v1/challenges` | Create a challenge draft |
 | `GET` | `/v1/challenges/{challenge}` | Manager: full authoring record. Public: published content only |
 | `PATCH` | `/v1/challenges/{challenge}` | Edit the draft |

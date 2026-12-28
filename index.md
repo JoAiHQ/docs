@@ -4,7 +4,7 @@ layout: home
 hero:
   name: 'JoAi'
   text: 'Documentation'
-  tagline: Next-generation AI agents - your default assistant for everything.
+  tagline: AI that runs your business – agents, modular apps, and approvals in one operating system.
   actions:
     - theme: brand
       text: Get Started
@@ -14,24 +14,20 @@ hero:
       link: https://joai.ai
 
 features:
-  - title: 🧠 Your Default Assistant
-    details: One AI for everything - web search, PDFs, images, voice, reminders, and more.
-  - title: 🎯 Unlimited Skills
-    details: Create custom skills with warps - no coding needed. The AI agent with the most skills.
-  - title: 🤖 Intelligent Agents
-    details: AI assistants that understand natural language and work 24/7 in cloud mode.
-  - title: 📚 Knowledge & Documents
-    details: Upload PDFs for instant summaries, Q&A, and insights.
-  - title: 🔔 Smart Reminders
-    details: Set reminders with push notifications and never miss deadlines.
-  - title: ⛓️ Blockchain Ready
-    details: Web3 digital wallets for Sui, Solana, Ethereum, Base, MultiversX, and more.
-  - title: 🔗 Works Everywhere
-    details: Integrate with Slack, Telegram, email, WhatsApp, and more.
-  - title: 📋 Blueprints
-    details: Pre-configured templates to get started in seconds.
-  - title: 🧩 Native apps
-    details: Install Shop, Contacts, Forms, Appointments, and more per team — UI plus MCP tools for agents.
-  - title: 🚀 ChatApps
-    details: Build and publish web3 AI apps for ChatGPT, Claude, Cursor, and more.
+  - title: 🧩 Modular Native Apps
+    details: Turn on Shop, Appointments, Contacts, Accounting, Loyalty, Courses, Studio, Ads, Staff, Scan, and more per team – UI plus MCP tools.
+  - title: 🤖 Agents That Execute
+    details: 24/7 cloud AI agents that talk to customers, take bookings, manage orders, run follow-ups, and queue sensitive actions for your approval.
+  - title: 🔌 MCP & Integrations
+    details: Connect ChatGPT, Claude, Cursor, OpenCode, WhatsApp, email, Instagram, Slack, Telegram, calendars, and webhooks in one workspace.
+  - title: 📈 Marketing, Studio & Ads
+    details: Build on-brand templates, videos, social posts, contact journeys, and paid ad experiments reconciled against first-party orders and bookings.
+  - title: 📱 Role-Based Companion Apps
+    details: Run operations in JoAi, give frontline teams JoAi Staff for shifts and time tracking, and use JoAi Scan at the counter or warehouse.
+  - title: 🌐 Public Surfaces & Sites
+    details: Launch storefronts, booking pages, forms, video courses, Apple/Google Wallet passes, and custom-domain brand sites out of the box.
+  - title: 📚 Knowledge, Voice & Skills
+    details: Train agents on your docs, use voice conversations, and extend capabilities with reusable Warps, Skills, and Blueprints.
+  - title: ⛓️ Optional Web3 & ChatApps
+    details: Enable multi-chain wallets, smart contracts, x402 paid agents, and ChatApps whenever your team needs on-chain execution.
 ---

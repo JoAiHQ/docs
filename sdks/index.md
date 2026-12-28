@@ -11,7 +11,7 @@ Every API method is available in both languages with enforced cross-language par
 
 Source, issues and release notes: **[github.com/JoAiHQ/sdks](https://github.com/JoAiHQ/sdks)**.
 
-Current surface: **87 resources / 844 methods**, with 100% TypeScript ↔ Rust parity verified in CI.
+Current surface: **86 resources / 858 methods**, with 100% TypeScript ↔ Rust parity verified in CI.
 
 ## Installation
 
@@ -55,7 +55,7 @@ async fn main() -> joai_sdk::Result<()> {
     })?;
 
     let teams = client.teams().list().await?;
-    println!("{teams}");
+    println!("{teams:?}");
     Ok(())
 }
 ```
@@ -118,7 +118,7 @@ let today = client.staff().me_today(None).await?;
 
 Resources are namespaced on the client and match the API resources. TypeScript uses camelCase (`client.auditLogs`, `client.contactStages`, `client.eventSeries`, `client.privateWarps`, `client.socialPosts`); Rust uses snake_case (`client.audit_logs()`, `client.contact_stages()`, `client.event_series()`, `client.private_warps()`, `client.social_posts()`).
 
-Covered domains include: accounting, ads, agents, alerts, analytics, appointments, artifacts, audit logs, auth, automations, billing, blueprints, campaigns, cards, cart, challenges, changelog, characters, contacts, content, contracts, coupons, courses, desk, documents, elements, entities, event series, exports, flows, follows, funnels, goals, hooks, hub, ingestions, inquiries, installs, integrations, intents, items, KV, links, loyalty, MCP, media, meetings, memories, messages, metrics, missions, mobile, notifications, office, orders, persona, places, private warps, products, projects, proposals, reminders, rooms, routes, secrets, segments, services, shortcuts, sites, skills, social posts, staff, stats, store, subscriptions, swarms, tags, tasks, teams, updates, upgrades, users, voice, wallets and workspace.
+Covered domains include: accounting, ads, agents, alerts, analytics, appointments, artifacts, audit logs, auth, automations, billing, blueprints, campaigns, cards, cart, challenges, changelog, characters, contacts, content, contracts, coupons, courses, desk, documents, elements, entities, event series, exports, flows, follows, funnels, goals, hooks, hub, ingestions, inquiries, installs, integrations, intents, items, KV, links, loyalty, MCP, media, meetings, memories, messages, metrics, missions, notifications, office, orders, persona, places, private warps, products, projects, proposals, reminders, rooms, routes, secrets, segments, services, shortcuts, sites, skills, social posts, staff, stats, store, subscriptions, swarms, tags, tasks, teams, updates, upgrades, users, voice, wallets and workspace.
 
 See the interactive API reference at **[api.joai.ai/docs](https://api.joai.ai/docs)** for request/response details per endpoint.
 
