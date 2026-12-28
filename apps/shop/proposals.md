@@ -48,6 +48,8 @@ Each item is either a catalog item or a custom item:
 
 A proposal must keep at least one item. Removing the last member of a choice group clears that group. `name`, `description`, and `pricingModel` can only be updated on custom items, and a custom item’s price cannot be cleared. On catalog items, sending `price: null` restores the catalog price.
 
+An item can depend on another item in the same proposal through `requiresItemId`, for example a one-time setup item that requires its monthly module. When creating a proposal or replacing its full item list, give items a unique `key` and set `requiresKey` on a dependent item to the prerequisite item key; the API resolves both to `requiresItemId`. Adding or updating a single item accepts `requiresItemId` directly, and `null` clears the dependency. The prerequisite must belong to the same proposal; self-references and cycles are rejected. Confirming or pricing a dependent item without its prerequisite selected returns a validation error, and the shared page keeps the dependent item disabled until the prerequisite is selected and deselects it when the prerequisite is removed.
+
 Proposal admin endpoints are team-scoped. Create the client with the active team once and omit team arguments from the calls:
 
 ```ts
@@ -103,9 +105,9 @@ Requires the **Shop** app. Proposal tools are part of Shop admin tooling:
 | `publish_client_proposal` | Mark a proposal ready to share. This does not send an email. |
 | `delete_client_proposal` | Delete a draft, expired, or archived proposal. Sent, converted, and quoted proposals cannot be deleted. |
 
-Key inputs for `create_client_proposal`: `contactId`, `title`, `items` (`id` + `type: service|productVariation`, or `type: custom` with `name`, optional `description`, `price` in cents, and optional `pricingModel`), optional `required`/`quantity`/`position`/`minimumTermDays`/`choiceGroup`, optional `objective`, `intro`, `nextStep`, `agreements`, `couponId`, `validUntil`, `password`, and `send` (default `true`).
+Key inputs for `create_client_proposal`: `contactId`, `title`, `items` (`id` + `type: service|productVariation`, or `type: custom` with `name`, optional `description`, `price` in cents, and optional `pricingModel`), optional `required`/`quantity`/`position`/`minimumTermDays`/`choiceGroup`, optional `key` and `requiresKey` for item dependencies, optional `objective`, `intro`, `nextStep`, `agreements`, `couponId`, `validUntil`, `password`, and `send` (default `true`).
 
-Item tools use `proposalId` plus `items` or `itemId`. For catalog items `price` is an optional unit-price override in cents. For custom items `name`, optional `description`, fixed `price` in cents, and `pricingModel` are part of the item; `update_client_proposal_item` updates them directly, and `pricingModel: null` resets a custom item to `one-time`. `update_client_proposal_item` accepts `null` for `minimumTermDays`, `choiceGroup`, or catalog `price` to clear the value and restore the catalog price. Custom item prices cannot be cleared.
+Item tools use `proposalId` plus `items` or `itemId`. For catalog items `price` is an optional unit-price override in cents. For custom items `name`, optional `description`, fixed `price` in cents, and `pricingModel` are part of the item; `update_client_proposal_item` updates them directly, and `pricingModel: null` resets a custom item to `one-time`. `update_client_proposal_item` accepts `null` for `minimumTermDays`, `choiceGroup`, `requiresItemId`, or catalog `price` to clear the value and restore the catalog price. Custom item prices cannot be cleared. On `create_client_proposal` and `set_client_proposal_items`, use `key` + `requiresKey` to link a dependent item to its prerequisite in the same list; `add_client_proposal_item` and `update_client_proposal_item` accept `requiresItemId` for an existing item.
 
 Use the returned `shareUrl`; do not rebuild it. There is no MCP confirm tool — the client confirms on the public page, which creates the single quote idempotently.
 
@@ -113,7 +115,7 @@ Use the returned `shareUrl`; do not rebuild it. There is no MCP confirm tool —
 
 The API returns a ready-to-share `shareUrl` for each proposal, pointing at JoAi's first-party offer page: `/{locale}/proposals?proposal={slug}`. Always use the value returned by `create_client_proposal` or `GET /v1/proposals`.
 
-The shared page renders the proposal copy in the team’s language (no per-visitor language switcher), with the required/optional items. Required items are locked; optional items are selectable. Confirmation opens a summary of the selection before submitting. Converted proposals expose `selectedItemIds` so a revisit shows the accepted selection.
+The shared page renders the proposal copy in the team’s language (no per-visitor language switcher), with the required/optional items. Required items are locked; optional items are selectable. Dependent items stay disabled until their prerequisite is selected and are deselected when the prerequisite is removed. Confirmation opens a summary of the selection before submitting. Converted proposals expose `selectedItemIds` so a revisit shows the accepted selection.
 
 A `403` response includes `requiresPassword`: `true` means the access code is missing or wrong; `false` means the proposal is unavailable or expired, so do not show the password prompt.
 
