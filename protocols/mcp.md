@@ -54,7 +54,7 @@ Always useful (confirm with `tools/list`):
 | Shortcuts | `list_shortcuts`, `create_shortcut`, `update_shortcut`, `delete_shortcut` |
 | Documents / media | `list_documents`, `create_document`, … · `media_list`, `media_upload`, `media_update`, `media_delete` |
 | Private warps / apps | `list_private_warps`, `create_private_warp`, … · `create_private_app` |
-| Rooms | `list_rooms` (team-wide, optional `team` slug), `get_room_messages`, `list_messages` (team-wide, filter by a message meta path) |
+| Rooms | `create_room`, `list_rooms` (team-wide, optional `team` slug), `get_room_messages`, `list_messages` (team-wide, filter by a message meta path) |
 | Secrets | `secret_list`, `secret_status`, `secret_set`, `secret_clear` (keys/status only — never values) |
 | Misc | `execute`, `search`, `character_update`, `create_api_token`, `check_warp_executions`, `loyalty_leaderboard` |
 
