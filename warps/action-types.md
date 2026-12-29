@@ -497,7 +497,7 @@ The `link` action type navigates to an external URL or another Warp.
 
 ### URL Patterns
 - **Global Variables**: <span v-pre>`{{CHAIN_EXPLORER}}`</span>, <span v-pre>`{{USER_WALLET}}`</span>
-- **Warp Links**: `https://usewarp.to/alias`
+- **Warp Links**: `https://yourapp.com/alias`
 
 ---
 

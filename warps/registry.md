@@ -1,6 +1,6 @@
 # The Registry
 
-The registry smart contract manages a directory of Warp hosts and their trustworthiness, maintained by the vLeap Group (MultiSig), the parent organization of [PeerMe](https://peerme.io), [Tagrity](https://tagrity.io), and [Spawnable](https://spawnable.io).
+The registry smart contract manages a directory of Warp hosts and their trustworthiness, maintained by the vLeap Group (MultiSig), the parent organization of [PeerMe](https://peerme.io), Tagrity, and Spawnable.
 
 Clients can use this registry to resolve Warp aliases and look up information, such as trust status, to influence how they display a Warp, including potential scam alerts.
 
@@ -19,8 +19,8 @@ Views:
 - Retrieve Warp info by hash: `getInfoByHash(hash) -> WarpInfo`
 - Retrieve configuration of a whitelisted [LightSpeed Chain]: `getChain(name, environment) -> ChainInfo`
 
-Find the type definitions in the GitHub repository.
+Find the type definitions in the [Warps repository](https://github.com/JoAiHQ/warps).
 
-You can interact with those endpoints directly on the [Contract Page](https://spawnable.io/contracts/warp-registry) or use user-friendly UIs provided by supported clients, such as [UseWarp](https://usewarp.to/create).
+You can interact with those endpoints through the registry contract itself on a MultiversX explorer, or through supported clients and our [SDKs](/warps/sdks).
 
 **Our [SDKs](/warps/sdks) provide easy-to-use functions to interact with the registry.**

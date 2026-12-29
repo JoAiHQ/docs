@@ -1,5 +1,7 @@
 # SDKs for Warps
 
+Looking for the JoAi platform API clients? See [SDKs](/sdks/) for the official TypeScript and Rust SDKs.
+
 Warps come with SDKs for several languages to help you integrate them with minimal effort.
 
 ## TypeScript

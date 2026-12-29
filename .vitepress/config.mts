@@ -4,7 +4,7 @@ import { defineConfig } from 'vitepress'
 export default defineConfig({
   title: 'JoAi Documentation',
   description:
-    'AI agents that actually do things. With all the core AI capabilities you expect, plus the ability to interact with Web3 blockchains and apps you use every day - all in one place.',
+    'AI that runs your business – modular native apps, autonomous AI agents with human approvals, and integrations in one operating system.',
   lastUpdated: false,
   cleanUrls: true,
   // Partner kit is internal co-marketing copy, not product docs
@@ -36,12 +36,18 @@ export default defineConfig({
           { text: 'Kiosk', link: '/kiosk' },
           { text: 'Contacts', link: '/apps/contacts' },
           { text: 'Funnels', link: '/apps/funnels' },
+          { text: 'Ads', link: '/apps/ads' },
           { text: 'Places', link: '/apps/places' },
+          { text: 'Discover', link: '/apps/discover' },
+          { text: 'Challenges', link: '/apps/challenges' },
+          { text: 'Courses', link: '/apps/courses' },
           { text: 'Routes', link: '/apps/routes' },
           { text: 'Loyalty', link: '/apps/loyalty' },
           { text: 'Campaigns', link: '/campaigns' },
           { text: 'Automations', link: '/automations' },
           { text: 'Forms', link: '/apps/forms' },
+          { text: 'Staff', link: '/apps/staff' },
+          { text: 'JoAi Scan', link: '/apps/scan' },
           { text: 'Appointments', link: '/apps/appointments' },
           { text: 'Reviews', link: '/apps/reviews' },
           { text: 'Smart Links', link: '/apps/smart-links' },
@@ -127,6 +133,14 @@ export default defineConfig({
           { text: 'SDKs', link: '/warps/sdks' },
           { text: 'Wallets', link: '/warps/wallets' },
           { text: 'Messages', link: '/warps/messages' },
+        ],
+      },
+      {
+        text: 'SDKs',
+        items: [
+          { text: 'Overview', link: '/sdks/' },
+          { text: 'TypeScript', link: '/sdks/typescript' },
+          { text: 'Rust', link: '/sdks/rust' },
         ],
       },
       {

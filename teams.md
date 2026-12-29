@@ -53,7 +53,7 @@ A team stores one source per provider, side by side. **Google** is the business 
 
 - **Places → provider search** adds the Google place with its address, coordinates and opening hours.
 - Agents create or import the place with the place tools, then set it as the team's business place with `update_team` and `place: <place id>`; the write goes through the normal approval flow and keeps address, coordinates and opening hours from the place.
-- **General → Guides** stores a Falstaff guide: points, maximum, guide label and public URL.
+- **General → Guides** stores a Falstaff guide: points, maximum, guide label and public URL. Agents can set or clear it through `create_place` / `update_place` with the optional `guide` parameter, or `PUT /v1/teams/{team}/place-guides/falstaff`.
 - The Google place refreshes **weekly**; a weekly vLeap automation keeps the Falstaff guide current from the public Falstaff page.
 - Teams with appointment opening-hours sync enabled also refresh the Google place daily.
 - Admins can force a Google refresh with `php artisan team:sync-place <team-slug>`.
@@ -72,6 +72,29 @@ Installed apps appear in the sidebar when they have a nav entry and unlock match
 - **Admin** — manage settings, members, and resources
 - **Member** — use team resources and edit content
 - **Developer** — build with team agents, wallets, secrets, and sites
+
+Teams with a business category also get **category-specific role presets** for appointments. Roles are ordinary permission bundles on the existing team role system — there is no separate scoped ACL table.
+
+| Category | Suggested roles |
+| --- | --- |
+| Food & Drink | Host, Waiter, Finance, Viewer |
+| Health / Beauty & Wellness | Reception, Practitioner, Finance, Viewer |
+| Sports & Fitness / Education & Culture | Reception, Instructor, Finance, Viewer |
+| Trades & Services | Reception, Technician, Finance, Viewer |
+| Professional Services | Reception, Practitioner, Finance, Viewer |
+| Clubs & Organizations / Leisure & Tourism | Host, Reception, Finance, Viewer |
+| General / Retail | Reception, Finance, Viewer |
+
+Appointment permissions are team-wide in this version:
+
+- **Host / Reception / Technician** — view, manage bookings, check in, manage waitlist
+- **Waiter** — view, check in, manage waitlist (no settings or reports)
+- **Practitioner** — view and check in
+- **Instructor** — view, manage, check in, manage waitlist
+- **Finance** — view and reports
+- **Viewer** — read-only appointment access
+
+The invite and member-role selectors only offer roles valid for the team category; the API rejects roles from another category. Category presets are shown in the **Members** settings and returned as `roleCatalog` on the private team payload.
 
 ### Adding members
 

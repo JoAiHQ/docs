@@ -18,7 +18,7 @@ The URL-encoded value of the `warp` parameter is typically prefixed with the ide
 
 ### Super Clients
 
-Super Clients are similar to other clients but accept Warp identifiers directly within the URL path for cleaner URLs. For example: `usewarp.to/create-token`, where `create-token` represents the Warp identifier.
+Super Clients are similar to other clients but accept Warp identifiers directly within the URL path for cleaner URLs. For example: `yourapp.com/create-token`, where `create-token` represents the Warp identifier.
 
 You can propose to register your Super Client by submitting the URL of your web app via a pull request.
 
@@ -35,8 +35,7 @@ You can propose to register your Super Client by submitting the URL of your web 
 
 Clients fetch Warp information from the blockchain using the identifier and generate a UI with actions based on the parameters. When a user clicks an action, the client responds based on the Action Type. For transactions, it constructs the transaction based on defined parameters and prompts the user to sign and broadcast it to the blockchain network.
 
-vLeap provides an advanced full-featured default client called `UseWarp`:
-`https://usewarp.to?warp=<your-warp-id>`
+Any Warp-aware client opens a Warp from the `warp` query parameter, for example `https://yourapp.com?warp=<your-warp-id>`.
 
 Warps can also be integrated into other clients like wallets:
 

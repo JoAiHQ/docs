@@ -40,4 +40,4 @@ Live schemas: `tools/list`.
 - [Board](/apps/board)
 - [Shortcuts](/shortcuts)
 - [Alerts](/alerts)
-- [Rooms](/agents#connections) (rooms live under agent settings)
+- [Rooms](/protocols/mcp#rooms) (rooms live under agent settings)

@@ -22,7 +22,7 @@ Shop is the commerce native app: catalog, orders, coupons, subscriptions, paymen
 | **Products** | Product catalog (variations, media, tags, structured details, store listing) |
 | **Services** | Bookable/sellable services (shared with [Appointments](/apps/appointments)) |
 | **Batches** | Shown when batch tracking is on: receive lots, inspect movements, adjust/transfer/block, and export a recall list |
-| **Coupons** | Discount codes (enable under Settings → Storefront first); list shows redemption count; open a coupon to see orders that used it |
+| **Coupons** | Discount codes and gift vouchers (enable under Settings → Storefront first); list shows redemption count; open a coupon to see orders that used it and, for vouchers, issue/redeem codes |
 | **Subscriptions** | Merchant view of customer subscriptions (cancel/resume) |
 | **Tables** | Food & drink teams only — open orders by table |
 
@@ -75,6 +75,19 @@ Pass `details: []` (MCP) or nested `meta.details: []` (API) to clear all section
 **Tags:** first tag is the **category** (Shop → Products filter + storefront category chips); further tags are labels (e.g. Vegan). Category options for the Products filter come from `GET /v1/products/categories` (`categories` + `hasUntagged`). The Products list also filters by stock (`stock=out_of_stock|low_stock|in_stock|unlimited`; `low_stock` uses the team threshold, default 5), active state (`active=0|1`), and sorts via `sort=featured|name|price_asc|price_desc`. Product and service lists are paginated (`page` / `perPage`, with `meta.currentPage` / `meta.lastPage` / `meta.total`). Pass `all=1` for a single full-catalog response (capped).
 
 [Kiosk](/kiosk) uses English lowercase product tags as categories — see the kiosk tag list.
+
+### Gift vouchers
+
+Coupons can be **discount codes** or **gift vouchers**. In the coupon form choose **Gift voucher**, set the voucher value, the validity in days (default 3 years) and the sale price, then choose **Digital** (emailed code) or **Printed** (physical card that is collected or shipped), and list it on the store if customers should be able to buy it.
+
+- **Selling:** a voucher is an ordinary order line. Codes are issued automatically when the order is confirmed (after payment/approval) and emailed with a QR code. Codes can also be issued manually from the voucher edit page.
+- **Redeeming:** open the voucher and use **Voucher codes** to look up or scan a code, redeem part of the balance or the full amount, and see the remaining balance and status. The Coupons screen also has a **Redeem voucher** button with QR scanning on web and mobile for quick counter use. Redemptions are recorded in the ledger.
+- **Bookings:** customers can enter a voucher code when booking; the code is attached to the appointment for staff to redeem on site. In the appointment popup, staff can scan or look up one or more vouchers and redeem them against the booked service, up to the remaining service amount; any unused voucher balance stays on the voucher.
+- **Lifecycle:** deactivate a voucher to stop selling it. A voucher that already has issued codes cannot be deleted (the ledger is preserved); users with issued codes can still redeem them.
+- **Presentation:** the coupon cover image is shown on the store card, the voucher page and the voucher email when one is attached.
+- **Wallet:** the voucher email links to a voucher page with **Add to Apple Wallet** / **Add to Google Wallet** buttons; the code remains the source of truth.
+- **API:** list/issue codes with `GET|POST /v1/coupons/{coupon}/codes`; look up, redeem and void with `GET /v1/coupon-codes/{code}`, `POST /v1/coupon-codes/{code}/redeem` and `DELETE /v1/coupon-codes/{code}`.
+- **Code expiry:** issued codes inherit the coupon expiry by default (vouchers also support `voucherValidityDays` from issue). The issue call accepts an optional exact `expiresAt` (ISO 8601 timestamp with timezone) or `validForMinutes` (relative minutes from issue) — do not send both. Either way the resulting code expiry is capped by the parent coupon’s `expiresAt`, so set the coupon expiry accordingly.
 
 ### Orders and quotes
 
@@ -160,8 +173,8 @@ Batch tracking is off unless you enable it under **Shop → Settings → Invento
 3. Go to **Shop → Batches** to receive a lot by **SKU, lot code, MHD, stock pool, location, and quantity**. Missing or ambiguous MHDs are kept out of sellable stock. Once you verify the date on the label, enter it using the lot’s **Best before** action. This does not add stock.
 4. Stock movements record who made the change and when. Receive each part of a split delivery into its own pool or location using the same production lot code. A transfer moves the entire balance at the source and requires an empty destination for that lot. A lot with open reservations cannot be moved until those reservations are released or fulfilled. Blocking a lot blocks all its balances and makes any packs assembled from it unavailable.
 5. `Online only` stock is reserved for online orders. A pickup order can use stock at its collecting location or without a fixed location. Batch-managed products must go through shipping or pickup so staff can confirm the lots. The kiosk’s direct handover flow is not available for these products.
-6. Checkout reserves the earliest eligible lot (FEFO) with a stable tie-break. Reservations are all-or-nothing; concurrent orders cannot oversell the last units.
-7. In the packing dialog, choose how many units are in this shipment or pickup. Confirm the reserved quantities or enter the amounts you actually packed from each eligible lot. You can split quantities across lots or change the picks before pickup. JoAi deducts the confirmed lots at dispatch or physical handover, once. An order remains open until all quantities are delivered or collected.
+6. Checkout reserves the earliest eligible lot (FEFO) with a stable tie-break. Reservations are all-or-nothing; concurrent orders cannot oversell the last units. The product page shows the earliest MHD of the lots still available, and batch-managed variants and bundles show derived availability in the product list instead of unlimited stock.
+7. In the packing dialog, choose how many units are in this shipment or pickup. Confirm the reserved quantities or enter the amounts you actually packed from each eligible lot. You can split quantities across lots or change the picks before pickup. JoAi deducts the confirmed lots at dispatch or physical handover, once. An order remains open until all quantities are delivered or collected. The order page, the fulfillment dialog and the delivery note show the lot and MHD used or reserved for every item.
 8. Blocking a reserved lot, or a lot that is now too short-dated, blocks dispatch with an actionable reason until a valid replacement lot is picked.
 9. **Recall export** (Shop → Batches → Recall export) lists only shipped/delivered quantities for a lot and can be downloaded as CSV. Reservations and cancelled shipments are excluded. Preassembled pack lots resolve the component lots that went into them. Orders created before batch tracking was enabled have no reliable lot evidence and are treated as untracked in recall results.
 
@@ -244,7 +257,28 @@ Connect a payment account under **Payments** before online pay works. You can di
 | Store | `https://store.joai.ai/{locale}/{team}` |
 | Kiosk | `https://store.joai.ai/{locale}/{team}/kiosk` |
 | Booking (if Appointments) | store book URL / [Sites](/sites) |
+| Bank transfer embed | `https://store.joai.ai/{locale}/{team}/embed` |
 | Order / subscription portal | Pay; request returns (*Retoure beantragen*: items, qty, reason) once items are shipped or picked up; subscription **skip / pause / resume delivery** via portal (`create_portal_session`) |
+
+### Bank transfer embed
+
+Embed a SEPA bank-transfer QR for a public team: `https://store.joai.ai/{locale}/{team}/embed`. Requires complete EUR bank details (`bankAccountHolder`, `bankIban`, `bankBic`) under **Shop → Settings → General → Bank details**.
+
+- No `amount` query: shows an amount input and generates/updates the SEPA QR live.
+- `amount` query (e.g. `25` or `25.50`, max 2 decimals): fixed-amount mode, QR only.
+- Optional `reference` query: encoded into the QR and shown in input mode (max 140 chars).
+- If the team has a logo, it is shown in color in the center of the QR code.
+
+It does not create an order or record a payment; the reference is for manual reconciliation.
+
+```html
+<iframe
+  src="https://store.joai.ai/en/my-shop/embed?amount=25.00&reference=INV-123"
+  title="Bank transfer"
+  style="width:100%;max-width:360px;min-height:340px;border:0;"
+  loading="lazy"
+></iframe>
+```
 
 Full host map: [Public surfaces](/apps/public-surfaces).
 
@@ -274,7 +308,8 @@ If those are missing, the UI shows a permission lock and APIs return 403.
 | `update_order` | Status, dates, or invoice recipient; clear `invoiceContactId` to use the customer |
 | `notify_order` (`joai-order-notify`) | Send branded order confirmation to the customer contact as the executing agent (same path as Shop **Notify contact**) |
 | `list_orders` / `delete_order` | List or delete orders (`list_orders` is paginated — use `page` / `perPage`, max 50, and read `meta.lastPage` for more); `list_orders` accepts `couponId` to show redemptions for a coupon |
-| `create_coupon` / `update_coupon` / `delete_coupon` / `list_coupons` | Coupons (`list_coupons` includes `redemptionCount` for team members) |
+| `create_coupon` / `update_coupon` / `delete_coupon` / `list_coupons` | Coupons and gift vouchers (`list_coupons` includes `redemptionCount` for team members). Coupon create/update accept `type` (`discount`/`voucher`), `voucherValidityDays`, `price` (sale price in cents), `digital`, and a translatable `name`; for vouchers `amount` is the voucher value. |
+| `issue_coupon_codes` / `list_coupon_codes` / `lookup_coupon_code` / `redeem_coupon_code` / `void_coupon_code` | Coupon code lifecycle: issue one or more unique codes for a discount coupon or voucher (optionally email voucher codes), optionally set per-issue expiry with `expiresAt` (exact ISO timestamp) or `validForMinutes` (relative minutes, not both; capped by the parent coupon expiry), list codes with balances/status, look up a code, redeem all or part of the balance, and void a code. |
 | `create_fulfillment` / `update_fulfillment` / `list_fulfillments` | Fulfillment |
 | `list_returns` / `update_return` | Returns (merchant list and updates; also shown in Shop → Returns) |
 
@@ -320,6 +355,10 @@ Live schemas: `tools/list`. See [MCP](/protocols/mcp) and [SKILL.md](https://joa
 - Prefer [contact find-or-create](/apps/contacts) — never duplicate buyers
 - Pair Smart Links table QR with kiosk (`?table=` / `lid=`) — see [Smart Links](/apps/smart-links)
 
+## Courses
+
+Shop products can be linked to one or more [Courses](/apps/courses). A paid or confirmed order automatically creates a course enrollment for the buyer contact (or matched/created contact from the buyer email). Canceled or returned orders revoke enrollments sourced from that order; manual enrollments remain active. Linking happens in the course editor via **Linked Shop products** or `productIds` on the Courses API.
+
 ## Related
 
 - [Native apps](/apps/)
@@ -329,3 +368,4 @@ Live schemas: `tools/list`. See [MCP](/protocols/mcp) and [SKILL.md](https://joa
 - [Appointments](/apps/appointments)
 - [Campaigns](/campaigns)
 - [Smart Links](/apps/smart-links)
+- [Courses](/apps/courses)

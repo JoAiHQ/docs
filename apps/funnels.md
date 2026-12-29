@@ -8,7 +8,8 @@ Funnels is an installable native app. Its MCP tools are available only when the 
 
 A funnel has:
 
-- a stable `key` (for example `crm-pipeline`)
+- a stable `key` (for example `share-to-paywall`)
+- a `source`: `custom` for team-defined funnels, `contact_stages` for the funnel derived live from the team's contact stages
 - a name and a conversion window in days
 - an ordered list of 2–8 steps
 
@@ -34,7 +35,9 @@ Steps have their own stable keys. Editing the steps creates a new immutable funn
 - drop-off
 - median seconds from the previous step
 
-The default **CRM pipeline** funnel is derived from the team's contact stages and is keyed `crm-pipeline`. Stage operations remain in [Contacts](/apps/contacts); the funnel reads them.
+Clicking a step lists the contacts in that step (`GET /v1/funnels/{funnel}/steps/{step}/contacts`): contacts currently on that stage for a `contact_stage` step, or contacts with a run on that step for an event step.
+
+The **Contact pipeline** funnel (`source: contact_stages`, keyed `contact-pipeline`, or suffixed if that key is already used by a custom funnel) is derived live from the team's active contact stages. Its step counts and step contacts read the contacts currently on each stage, while step movement history and daily activity read contact stage changes in the selected window. Conversion from the start is the share of contacts currently in the pipeline; conversion from the previous stage is empty when a live stage has more contacts than the one before it. Adding, renaming, reordering or archiving a stage updates its steps automatically. It cannot be edited or deleted from Funnels; it disappears when fewer than two active stages remain. Stage operations remain in [Contacts](/apps/contacts); the funnel reads them.
 
 ## Automations
 
@@ -44,7 +47,7 @@ A funnel step can trigger an automation:
 {
   "triggerType": "funnel",
   "triggerConfig": {
-    "funnel": "crm-pipeline",
+    "funnel": "contact-pipeline",
     "step": "contacted",
     "on": "entered"
   }
@@ -71,8 +74,8 @@ Requires the **Funnels** app.
 Example:
 
 ```text
-get_funnel_metrics({ funnel: "crm-pipeline", from: "2026-11-01", to: "2026-11-30" })
-list_funnel_runs({ funnel: "crm-pipeline", perPage: 20 })
+get_funnel_metrics({ funnel: "contact-pipeline", from: "2026-11-01", to: "2026-11-30" })
+list_funnel_runs({ funnel: "contact-pipeline", perPage: 20 })
 list_funnel_events({})
 ```
 

@@ -1,6 +1,6 @@
 # MCP
 
-Connect JoAi to MCP clients (Cursor, Claude, ChatGPT, and other MCP-capable tools) so agent tools are available outside the JoAi UI.
+Connect JoAi to MCP clients (ChatGPT, Claude, Cursor, Grok, VS Code / Copilot, OpenCode, Windsurf / Devin Desktop, Zed, Cline, JetBrains / Junie, Google Antigravity / Gemini, Perplexity, Mistral Vibe, Meta Muse, Raycast, and other MCP-capable tools) so agent tools are available outside the JoAi UI.
 
 ## Fastest setup (marketing / no agent yet)
 
@@ -26,6 +26,10 @@ That’s the full start path for most new users. App login is only needed when y
 4. Authenticate as instructed by the client and JoAi connect flow
 
 For protocol details, auth, and credits, see [MCP](/protocols/mcp).
+
+## Client setup
+
+Use `https://joai.ai/prompts/setup-agent.md` for the current copy-paste setup prompt with per-client commands (VS Code, OpenCode, Grok connectors, Windsurf/Devin Desktop, Zed, Cline, JetBrains/Junie, Antigravity/Gemini, Perplexity, Mistral Vibe, Meta Muse, Raycast). Codex is legacy; use ChatGPT for OpenAI.
 
 ## How it works
 

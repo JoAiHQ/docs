@@ -64,6 +64,7 @@ Discovery: `https://joai.ai/.well-known/oauth-authorization-server` · `https://
 
 ## Related
 
+- [SDKs](/sdks/) — official TypeScript and Rust clients for the JoAi API
 - [API Tokens](/integrations/api-tokens) — create tokens in Integrations
 - [Developers](/developers)
 - [MCP](/protocols/mcp)

@@ -1,6 +1,6 @@
 # Agents
 
-Agents are the core of JoAi. They are next-generation AI assistants that understand natural language, use powerful skills, manage Web3 digital wallets, and connect to services. Each agent comes with built-in capabilities for web search, PDF analysis, image understanding, voice conversations, reminders, and blockchain interactions across Sui, Solana, Ethereum, Base, MultiversX, and EVM chains.
+Agents are the core of JoAi. They are AI assistants built to run real business work – talking to customers, managing bookings, orders, CRM contacts, campaigns, content, and accounting across your team's installed [native apps](/apps/) and [integrations](/integrations/), with human approvals for sensitive writes. Each agent also supports web search, PDF and image analysis, voice conversations, reminders, reusable skills, and optional Web3 digital wallets across Sui, Solana, Ethereum, Base, MultiversX, and EVM chains.
 
 ## Agent Modes
 
@@ -65,6 +65,8 @@ Proposed actions queue up in the **pending actions** banner. Open it to review t
 
 **Always Approve** opens a short trust sheet so you can scope the rule: the entire action, only when a specific field matches (for example a contact property key), or a custom set of pinned fields. Future runs that match the rule skip the approval card. Choosing entire trust replaces any scoped rules for that action; choosing a scoped rule while entire trust exists can replace it. Manage or revoke these rules under **Agent Settings → Identity → Trusted actions**. Social chat cards only offer Approve / Reject — use the app for scoped Always Approve.
 
+If an action needs a stored credential that is not yet authorized for that warp version, the approval card shows a red **Uses stored credentials** warning listing the credential keys. Approving the card both runs the action and authorizes that warp version to use those credentials for 30 days — even for read-only actions, in Auto Mode, or under an Always Approve rule. After 30 days, or when the warp definition changes, the next run asks again.
+
 Actions that only run in the desktop app (for example CLI commands like WhatsApp Personal) show a desktop-download hint instead of an approve button, with **Skip** to move on to the next one.
 
 ### Team access
@@ -100,7 +102,7 @@ Add quick access information cards that appear in the agent interface:
 
 Each agent can be connected to external AI applications (ChatGPT, Claude, Cursor, and others) via the [Model Context Protocol (MCP)](/protocols/mcp). Setup: [MCP integration](/integrations/mcp). When connected, those applications can invoke your agent's Warps as tools.
 
-MCP tool calls consume **credits** from your plan's monthly allowance. See [MCP Credits & Usage](/protocols/mcp#credits--usage) for plan limits and overage pricing.
+MCP tool calls consume **credits** from your plan's monthly allowance. See [MCP Credits & Usage](/protocols/mcp#credits-usage) for plan limits and overage pricing.
 
 Which tools appear depends on which [native apps](/apps/) are installed on the team (Shop, Contacts, Forms, …).
 

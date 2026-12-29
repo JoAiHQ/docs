@@ -35,7 +35,7 @@ You can change installs anytime under Apps.
 | Concept | Meaning |
 | --- | --- |
 | **Installed** | Listed under `Team settings → Apps` for this team |
-| **Sidebar** | Board, Accounting, Shop, Contacts, Funnels, Places, Routes, Campaigns, Automations, Forms, Appointments, Smart Links, News, Social Media, Studio, Artifacts, Documents, Sites, Meetings, Contracts |
+| **Sidebar** | Board, Accounting, Shop, Contacts, Funnels, Places, Routes, Campaigns, Automations, Forms, Appointments, Smart Links, News, Social Media, Studio, Artifacts, Documents, Sites, Meetings, Contracts, Courses |
 | **Chat / settings only** | Workspace (chat control + `/files`), Wallets, Heartbeats, Voice dictation |
 | **Plan lock** | Some apps need a higher plan — they show locked until you upgrade |
 | **MCP gating** | Agent tools for that app appear only when the app is installed on the team |
@@ -55,12 +55,16 @@ Native apps are **not** the same as:
 | **Shop** | Products, services, orders, coupons, payments, storefront, client proposals | [Shop](/apps/shop) · [Proposals](/apps/shop/proposals) |
 | **Contacts** | CRM, tags, timeline; segments via Campaigns | [Contacts](/apps/contacts) |
 | **Funnels** | Ordered contact-stage and product-event steps, conversion, drop-off, median time, automation triggers | [Funnels](/apps/funnels) |
+| **Ads** | Connect ad accounts, run concept experiments and optimize paid campaigns with policy guardrails | [Ads](/apps/ads) |
 | **Places** | Team-owned map places with opening hours and media | [Places](/apps/places) |
 | **Routes** | Ordered routes through team places with stops and media | [Routes](/apps/routes) |
 | **Loyalty** | Points, tiers, rewards, scanner, wallet passes | [Loyalty](/apps/loyalty) |
 | **Campaigns** | Email, WhatsApp, SMS, push + segment audiences | [Campaigns](/campaigns) |
 | **Automations** | Welcome series, nurture drips, webhook enroll | [Automations](/automations) |
 | **Forms** | Build, publish, share, submissions | [Forms](/apps/forms) |
+| **Courses** | Team video courses, versioned content, enrollments, learner progress, Shop sales | [Courses](/apps/courses) |
+| **Staff** | Shifts, time clock, timesheets, absences, leave balances and the JoAi Staff companion app | [Staff](/apps/staff) |
+| **Scan** | Universal scanner companion for Smart Links QR, product barcodes/GTIN, stock movements, loyalty stamps, form check-ins and place visits | [JoAi Scan](/apps/scan) |
 | **Appointments** | Policy, requests, public book page | [Appointments](/apps/appointments) |
 | **Reviews** | Review requests, ratings, public review routing | [Reviews](/apps/reviews) |
 | **Accounting** | Double-entry journal, order revenue bookings, bank statement import, VAT summary, period locks | [Accounting](/accounting) |
@@ -80,7 +84,7 @@ Native apps are **not** the same as:
 
 Related storefront surface (not a separate installable slug): **[Kiosk](/kiosk)** — touch ordering for your shop.
 
-Customer-facing hosts (store, forms, sites, passes): **[Public surfaces](/apps/public-surfaces)**.
+Customer-facing hosts (store, forms, courses, sites, passes): **[Public surfaces](/apps/public-surfaces)**.
 
 ## For agents
 

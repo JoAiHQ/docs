@@ -26,7 +26,7 @@ Hardcoded strings or numbers.
 ### URL Query Parameters (`query:`)
 Extracts values from the Warp URL.
 ```json
-// URL: usewarp.to/send?recipient=0x123
+// URL: https://yourapp.com/send?recipient=0x123
 "RECIPIENT": "query:recipient"
 ```
 

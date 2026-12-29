@@ -24,7 +24,15 @@ Forms collect structured information from customers — leads, intake, opt-ins, 
 
 ### Field types
 
-`string`, `textarea`, `email`, `phone`, `number`, `boolean`, `select`
+`string`, `textarea`, `email`, `phone`, `number`, `boolean`, `select`, `file`
+
+### File upload fields
+
+Add a **File upload** field to let respondents attach a file, for example a CV PDF. Configure accepted file types (MIME types or extensions such as `application/pdf`, `.pdf`, `image/*`) and a maximum size in MB (default 10, up to 25). Leave accepted types empty to allow any file.
+
+The public form uploads the file as soon as it is selected. Uploaded files are stored privately, not as public media. On submit, the file is validated against the field rules and attached to the submission. Form notification emails show the original filename as a download link; the signed link expires after 30 days. Submissions in the app also link to the uploaded file. Deleting a submission, clearing submissions, or deleting the form removes the stored file; files uploaded in abandoned drafts are pruned after 24 hours.
+
+Workspace limits: up to 25 MB per file and 10 uploads per minute per form and visitor. Agents can configure file fields through the Forms MCP tools with `type: "file"`, optional `accept`, and optional `max`.
 
 ### Editor options
 
