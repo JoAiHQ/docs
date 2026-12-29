@@ -18,18 +18,20 @@ Proposals carry a structured payment schedule. Each milestone has a `label`, a s
 
 Set the team default under **Shop → Settings → Storefront → Default payment schedule** (team setting `proposals.payment_schedule`). New proposals start with that schedule and can override it individually.
 
-When the client accepts the proposal, the schedule is snapshotted onto the quote order with exact net, tax, and gross cents per milestone. A single 100% milestone uses the quote order itself. A split schedule keeps the quote as the parent, triggers `on_acceptance` milestones immediately as separate payable orders, and leaves `after_days` milestones for the hourly due trigger and `manual` milestones for the team action `POST /v1/orders/{order}/payment-milestones/{paymentMilestone}/trigger`. The SDKs expose the same flow through `paymentMilestones` on proposal create/update and `orders.triggerPaymentMilestone(orderId, milestoneId)` / `orders().trigger_payment_milestone(order_id, milestone_id)`. Each payment order reuses the normal order payment, invoice, and reminder flow; paying it marks its milestone paid, canceling a payment order voids its milestone, and canceling the quote voids its open milestones and cancels any open milestone payment orders.
+When the client accepts the proposal, the schedule is snapshotted onto the quote order with exact net, tax, and gross cents per milestone. A single 100% milestone uses the quote order itself. A split schedule keeps the quote as the parent, triggers `on_acceptance` milestones immediately as separate payable orders, and leaves `after_days` milestones for the hourly due trigger and `manual` milestones for the team action `POST /v1/orders/{order}/payment-milestones/{paymentMilestone}/trigger`. Each payment order reuses the normal order payment, invoice, and reminder flow; paying it marks its milestone paid, canceling a payment order voids its milestone, and canceling the quote voids its open milestones and cancels any open milestone payment orders.
+
+After acceptance, team admins can replace the schedule of an order or accepted quote with `PUT /v1/orders/{order}/payment-milestones` (`paymentMilestones` array with the same shape). The replacement validates and recalculates every milestone, deletes open pending milestone payment orders, and triggers `on_acceptance` milestones again. Once any milestone is paid the schedule is locked and the API returns `422`. The PWA exposes this from the order page under **Edit schedule** for team admins. The SDKs expose the flow through `paymentMilestones` on proposal create/update, `orders.triggerPaymentMilestone(orderId, milestoneId)` / `orders().trigger_payment_milestone(order_id, milestone_id)`, and `orders.updatePaymentSchedule(orderId, paymentMilestones)` / `orders().update_payment_schedule(order_id, payment_milestones)`; MCP uses `update_order_payment_schedule`.
 
 ## Quote behavior
 
 A quote is a pre-order, not an invoice:
 
 - No invoice number or invoice PDF is created at quote time.
-- No subscription is created, even when the selected services are recurring.
+- No subscription is created at quote time, even when the selected items are recurring.
 - Inventory is not reserved at quote time.
 - Custom proposal items become custom order lines with the team’s default tax class. They do not create a catalog service or product. A custom item carries its own `pricingModel` and `minimumTermDays`, so recurring plans such as 19 €/month work without a catalog service; subscriptions still depend on the confirmed quote.
 
-The quote becomes an order when the team accepts/confirms it through the normal order status flow. Inventory, invoice, and billing behavior then apply according to the team’s stock and payment configuration.
+The quote becomes an order when the team accepts/confirms it through the normal order status flow. Inventory, invoice, and billing behavior then apply according to the team’s stock and payment configuration. Recurring items on the confirmed order — including custom proposal items with a recurring `pricingModel` such as `monthly` — create a subscription whose items snapshot name, price, pricing model, minimum term, and tax. For custom recurring items the hourly renewal job creates the next pending renewal order and invoice automatically and advances `renews_at`; one-time items are not renewed. The subscription also records the delivery profile and can be managed like any other subscription (pause, skip, resume, cancel).
 
 ## API and SDK
 
@@ -113,6 +115,7 @@ Requires the **Shop** app. Proposal tools are part of Shop admin tooling:
 | `archive_client_proposal` | Hide an editable proposal from the default list and public share page. |
 | `publish_client_proposal` | Mark a proposal ready to share. This does not send an email. |
 | `delete_client_proposal` | Delete a draft, expired, or archived proposal. Sent, converted, and quoted proposals cannot be deleted. |
+| `update_order_payment_schedule` | Replace the payment schedule of an order or accepted quote; paid milestones lock the schedule. |
 
 Key inputs for `create_client_proposal`: `contactId`, `title`, `items` (`id` + `type: service|productVariation`, or `type: custom` with `name`, optional `description`, `price` in cents, and optional `pricingModel`), optional `required`/`quantity`/`position`/`minimumTermDays`/`choiceGroup`, optional `key` and `requiresKey` for item dependencies, optional `objective`, `intro`, `nextStep`, `agreements`, `paymentMilestones` (array of `{ label, percentageBasisPoints, trigger, triggerOffsetDays?, dueDays? }`), `couponId`, `validUntil`, `password`, and `send` (default `true`). `update_client_proposal` accepts the same metadata fields plus `paymentMilestones`; omit `paymentMilestones` to keep the current schedule.
 

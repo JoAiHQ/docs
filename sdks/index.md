@@ -138,6 +138,10 @@ const proposal = await joai.proposals.create({
 })
 
 const triggered = await joai.orders.triggerPaymentMilestone('quote_1', 'milestone_1')
+const rescheduled = await joai.orders.updatePaymentSchedule('quote_1', [
+  { label: 'Deposit', percentageBasisPoints: 3000, trigger: 'on_acceptance', dueDays: 7 },
+  { label: 'Final payment', percentageBasisPoints: 7000, trigger: 'manual', dueDays: 7 },
+])
 ```
 
 ```rust
@@ -159,6 +163,16 @@ let proposal = client
 let quote = client
     .orders()
     .trigger_payment_milestone(json!("quote_1"), json!("milestone_1"))
+    .await?;
+let rescheduled = client
+    .orders()
+    .update_payment_schedule(
+        json!("quote_1"),
+        json!([
+            {"label": "Deposit", "percentageBasisPoints": 3000, "trigger": "on_acceptance", "dueDays": 7},
+            {"label": "Final payment", "percentageBasisPoints": 7000, "trigger": "manual", "dueDays": 7}
+        ]),
+    )
     .await?;
 ```
 
