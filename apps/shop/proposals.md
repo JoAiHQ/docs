@@ -14,7 +14,7 @@ Confirmation is idempotent: retrying the same confirmation returns the existing 
 
 ## Payment schedule
 
-Proposals carry a structured payment schedule. Each milestone has a `label`, a share in `percentageBasisPoints` (for example `3000` = 30%), a `trigger` (`on_acceptance`, `after_days`, or `manual`), optional `triggerOffsetDays` for `after_days`, and optional `dueDays` for the payment term. The shares must add up to `10000` (100%). Send the list as `paymentMilestones` when creating or updating a proposal; responses and the shared proposal include it, using a default 100% payment on acceptance with 14 days payment term when no schedule is stored.
+Proposals carry a structured payment schedule. Each milestone has a `label`, a share in `percentageBasisPoints` (for example `3000` = 30%), a `trigger` (`on_acceptance`, `after_days`, or `manual`), optional `triggerOffsetDays` for `after_days`, and optional `dueDays` for the payment term. The shares must add up to `10000` (100%). Send the list as `paymentMilestones` when creating or updating a proposal; responses and the shared proposal include it, using a default 100% payment on acceptance with 7 days payment term when no schedule is stored.
 
 Set the team default under **Shop → Settings → Storefront → Default payment schedule** (team setting `proposals.payment_schedule`). New proposals start with that schedule and can override it individually.
 
