@@ -12,6 +12,14 @@ A client proposal is a configurable, shareable scope created after a discovery c
 
 Confirmation is idempotent: retrying the same confirmation returns the existing converted proposal and does not create a second quote.
 
+## Payment schedule
+
+Proposals carry a structured payment schedule. Each milestone has a `label`, a share in `percentageBasisPoints` (for example `3000` = 30%), a `trigger` (`on_acceptance`, `after_days`, or `manual`), optional `triggerOffsetDays` for `after_days`, and optional `dueDays` for the payment term. The shares must add up to `10000` (100%). Send the list as `paymentMilestones` when creating or updating a proposal; responses and the shared proposal include it, using a default 100% payment on acceptance with 14 days payment term when no schedule is stored.
+
+Set the team default under **Shop → Settings → Storefront → Default payment schedule** (team setting `proposals.payment_schedule`). New proposals start with that schedule and can override it individually.
+
+When the client accepts the proposal, the schedule is snapshotted onto the quote order with exact net, tax, and gross cents per milestone. A single 100% milestone uses the quote order itself. A split schedule keeps the quote as the parent, triggers `on_acceptance` milestones immediately as separate payable orders, and leaves `after_days` milestones for the hourly due trigger and `manual` milestones for the team action `POST /v1/orders/{order}/payment-milestones/{paymentMilestone}/trigger`. The SDKs expose the same flow through `paymentMilestones` on proposal create/update and `orders.triggerPaymentMilestone(orderId, milestoneId)` / `orders().trigger_payment_milestone(order_id, milestone_id)`. Each payment order reuses the normal order payment, invoice, and reminder flow; paying it marks its milestone paid, canceling a payment order voids its milestone, and canceling the quote voids its open milestones and cancels any open milestone payment orders.
+
 ## Quote behavior
 
 A quote is a pre-order, not an invoice:
@@ -32,7 +40,7 @@ Proposal endpoints:
 - `POST /v1/proposals` — create a proposal
 - `GET /v1/proposals` — list proposals (archived proposals are hidden unless `includeArchived=true`)
 - `GET /v1/proposals/{id}` — read one proposal with its items
-- `PUT /v1/proposals/{id}` — update proposal metadata
+- `PUT /v1/proposals/{id}` — update proposal metadata, including `paymentMilestones`
 - `DELETE /v1/proposals/{id}` — delete a draft, expired, or archived proposal
 - `POST /v1/proposals/{id}/archive` — archive an editable proposal
 - `POST /v1/proposals/{id}/publish` — mark a proposal ready to share; does not send an email
@@ -96,7 +104,8 @@ Requires the **Shop** app. Proposal tools are part of Shop admin tooling:
 | --- | --- |
 | `create_client_proposal` | Create a proposal from service/product variation IDs or custom items. Returns `id` and `shareUrl`; does **not** create a quote. |
 | `list_client_proposals` | List proposals with status (`draft`, `sent`, `converted`, `expired`, `archived`) and `quoteId`. |
-| `get_client_proposal` | Read one proposal with its items, status, share URL, and quote. |
+| `get_client_proposal` | Read one proposal with its items, payment schedule, status, share URL, and quote. |
+| `update_client_proposal` | Update editable proposal metadata and the payment schedule (`paymentMilestones`); omitted fields stay unchanged. |
 | `set_client_proposal_items` | Replace the complete item list, for example to restructure a proposal or dissolve choice groups. |
 | `add_client_proposal_item` | Add one service, product variation, or custom item to a proposal. |
 | `update_client_proposal_item` | Update required flag, quantity, minimum term, choice group, position, or price; on custom items also name, description, and pricing model. |
@@ -105,7 +114,7 @@ Requires the **Shop** app. Proposal tools are part of Shop admin tooling:
 | `publish_client_proposal` | Mark a proposal ready to share. This does not send an email. |
 | `delete_client_proposal` | Delete a draft, expired, or archived proposal. Sent, converted, and quoted proposals cannot be deleted. |
 
-Key inputs for `create_client_proposal`: `contactId`, `title`, `items` (`id` + `type: service|productVariation`, or `type: custom` with `name`, optional `description`, `price` in cents, and optional `pricingModel`), optional `required`/`quantity`/`position`/`minimumTermDays`/`choiceGroup`, optional `key` and `requiresKey` for item dependencies, optional `objective`, `intro`, `nextStep`, `agreements`, `couponId`, `validUntil`, `password`, and `send` (default `true`).
+Key inputs for `create_client_proposal`: `contactId`, `title`, `items` (`id` + `type: service|productVariation`, or `type: custom` with `name`, optional `description`, `price` in cents, and optional `pricingModel`), optional `required`/`quantity`/`position`/`minimumTermDays`/`choiceGroup`, optional `key` and `requiresKey` for item dependencies, optional `objective`, `intro`, `nextStep`, `agreements`, `paymentMilestones` (array of `{ label, percentageBasisPoints, trigger, triggerOffsetDays?, dueDays? }`), `couponId`, `validUntil`, `password`, and `send` (default `true`). `update_client_proposal` accepts the same metadata fields plus `paymentMilestones`; omit `paymentMilestones` to keep the current schedule.
 
 Item tools use `proposalId` plus `items` or `itemId`. For catalog items `price` is an optional unit-price override in cents. For custom items `name`, optional `description`, fixed `price` in cents, and `pricingModel` are part of the item; `update_client_proposal_item` updates them directly, and `pricingModel: null` resets a custom item to `one-time`. `update_client_proposal_item` accepts `null` for `minimumTermDays`, `choiceGroup`, `requiresItemId`, or catalog `price` to clear the value and restore the catalog price. Custom item prices cannot be cleared. On `create_client_proposal` and `set_client_proposal_items`, use `key` + `requiresKey` to link a dependent item to its prerequisite in the same list; `add_client_proposal_item` and `update_client_proposal_item` accept `requiresItemId` for an existing item.
 

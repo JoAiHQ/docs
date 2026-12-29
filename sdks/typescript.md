@@ -116,6 +116,22 @@ const courses = await joai.courses.list({ team: 'my-team' })
 const contacts = await joai.contacts.list({ search: 'anna' })
 ```
 
+### Proposal payment milestones
+
+```ts
+const proposal = await joai.proposals.create({
+  contactId: 'contact_1',
+  title: 'Website relaunch',
+  items: [{ id: 'service_1', type: 'service' }],
+  paymentMilestones: [
+    { label: 'Deposit', percentageBasisPoints: 3000, trigger: 'on_acceptance', dueDays: 14 },
+    { label: 'Final payment', percentageBasisPoints: 7000, trigger: 'manual', dueDays: 14 },
+  ],
+})
+
+const triggered = await joai.orders.triggerPaymentMilestone('quote_1', 'milestone_1')
+```
+
 ### Hosted auth and PKCE
 
 ```ts
