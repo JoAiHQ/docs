@@ -65,7 +65,7 @@ API endpoints (all accept `place` as slug or ID where relevant; defaults to the 
 | `GET/POST/DELETE /v1/teams/{team}/appointments/resource-blocks` | List, create and delete resource/area availability blocks (`POST` uses `areaId` or `resourceId`, `startsAt`, `endsAt`) |
 | `GET /v1/teams/{team}/appointments/board?date=YYYY-MM-DD&place=...` | Booking board day view (bookings, resources, areas, waitlist, place) |
 | `GET /v1/teams/{team}/appointments/report?from=...&to=...&place=...` | Operational booking report |
-| `POST /v1/teams/{team}/appointments/bookings` | Host/walk-in booking (`guestName`, `groupSize`, `scheduledAt`, optional `resourceId`, `place`) |
+| `POST /v1/teams/{team}/appointments/bookings` | Host/walk-in booking (`guestName`, `groupSize`, `scheduledAt`, optional `serviceSlug`, `resourceId`, `place`, `notify`) |
 | `PATCH /v1/teams/{team}/appointments/bookings/{meeting}/status` | `confirmed`, `arrived`, `completed`, `no_show` |
 | `PATCH /v1/teams/{team}/appointments/bookings/{meeting}/resources` | Assign resources (`resourceIds`) or auto-assign with `[]` |
 | `PATCH /v1/teams/{team}/appointments/bookings/{meeting}/details` | Update guest contact, phone, notes and group size (reallocates resources) |
@@ -216,7 +216,7 @@ Requires **Appointments** (service tools also work when **Shop** is installed).
 | `reschedule_appointment` / `cancel_appointment` | Change or cancel |
 | `create_appointment_request` / `update_appointment_request` / `list_appointment_requests` | Request queue |
 | `get_booking_board` | Board day: bookings, resources, areas, waitlist and place (optional `date`, `place`) |
-| `create_booking` | Host/phone/walk-in booking (`groupSize`, `scheduledAt`, optional `resourceId`, `place`) |
+| `create_booking` | Host/phone/walk-in booking (`groupSize`, `scheduledAt`, optional `serviceSlug`, `resourceId`, `place`, `team`, `notify`) |
 | `update_booking_details` | Update guest contact, phone, notes and group size (reallocates resources) |
 | `update_booking_status` | `confirmed`, `arrived`, `completed`, `no_show` |
 | `assign_booking_resources` | Assign resources (`resourceIds`) or auto-assign the best fit |
